@@ -112,6 +112,20 @@
 .victory h2 { font-size: 34px; line-height: 1.4; overflow-wrap: anywhere; margin: 16px 0; color: var(--red); }
 .victory h2 span { font-size: 22px; color: #293d35; }
 .victory > p { color: #7f867e; }
+dialog[open] { transform-origin: center; animation: card-appear 240ms ease-out; }
+dialog[open]::backdrop { animation: card-backdrop-appear 180ms ease-out; }
+@keyframes card-appear {
+  from { opacity: 0; transform: translateY(18px) scale(.92) rotate(-1deg); }
+  75% { opacity: 1; transform: translateY(-2px) scale(1.01) rotate(0deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes card-backdrop-appear {
+  from { background: #213b3200; }
+  to { background: #213b3277; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open], dialog[open]::backdrop { animation: none; }
+}
 .purchase-choice { display: grid; gap: 8px; width: 100%; padding: 16px; margin: 12px 0; border: 1px solid #d6dccc; border-radius: 10px; background: #faf7f0; color: #293d35; text-align: left; }
 .purchase-choice strong { font-size: 15px; }
 .purchase-choice span { font-size: 12px; line-height: 1.6; }
