@@ -252,7 +252,7 @@ async function throwDice() {
   game = structuredClone(before);
   game.extraRoll = false;
   render();
-  root.querySelectorAll<HTMLButtonElement>('button').forEach(button => { button.disabled = true; });
+  root.querySelectorAll<HTMLButtonElement>('button:not(.landmark-badge)').forEach(button => { button.disabled = true; });
   const primary = root.querySelector<HTMLButtonElement>('[data-primary-action]');
   if (primary) primary.textContent = '주사위 굴리는 중…';
   try {
