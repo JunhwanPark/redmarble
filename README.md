@@ -43,6 +43,14 @@ npm run preview # 빌드 결과 확인
 
 설정 근거: [Vite GitHub Pages 안내](https://vite.dev/guide/static-deploy.html#github-pages), [GitHub Pages 워크플로 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
+### Actions는 성공했지만 빈 화면이 나올 때
+
+Pages의 Source가 `Deploy from a branch`로 되어 있으면 GitHub의 `pages build and deployment`가 원본 `index.html`을 게시할 수 있습니다. 이 파일은 개발용 `/src/main.ts`를 참조하므로 정적 사이트에서 실행되지 않습니다. 자체 배포도 성공할 수 있어 두 배포 중 나중에 끝난 결과에 따라 화면이 다시 비게 됩니다.
+
+**Settings → Pages → Build and deployment → Source**를 반드시 **GitHub Actions**로 선택하고, 페이지를 새로고침해 선택이 유지됐는지 확인하세요. 이후 **Check and deploy to GitHub Pages → Run workflow → main**으로 다시 배포합니다. 새 템플릿을 만들거나 `pages build and deployment`를 수동 실행하지 않습니다. 기존 브랜치 배포가 진행 중이면 끝나거나 취소된 다음 자체 배포를 실행합니다.
+
+정상 배포된 페이지 소스에는 `/redmarble/assets/…js`가 있어야 하며 `/src/main.ts`가 있으면 원본 소스가 게시된 상태입니다. 배포 워크플로는 Pages 설정의 `build_type`이 `workflow`인지 확인하고 잘못된 설정이면 명확한 오류로 중단합니다.
+
 ## 현재 기능과 제한
 
 - 모바일 반응형 보드, 이름 입력, 2~4명 설정
