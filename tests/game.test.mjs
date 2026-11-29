@@ -1,6 +1,53 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, roll, buy, endTurn, tiles, boardPositions, BOARD_SIDE, CORNER_INTERVAL } from '../src/game.ts';
+import { createGame, roll, buy, endTurn, tiles, boardPositions, BOARD_SIDE, CORNER_INTERVAL, boardSideForWidth, getBoardTiles, getBoardPositions } from '../src/game.ts';
+
+test('화면 너비 768px 경계에서 작은 판과 큰 판을 선택한다', () => {
+  assert.equal(boardSideForWidth(390), 5);
+  assert.equal(boardSideForWidth(767), 5);
+  assert.equal(boardSideForWidth(768), 10);
+  assert.equal(boardSideForWidth(1440), 10);
+});
+
+test('작은 판은 기존 도시 12개와 코너 4개로 연결한다', () => {
+  const compact = getBoardTiles(5);
+  assert.equal(compact.length, 16);
+  assert.deepEqual(compact.map(t => t.name), ['출발','서울','타이베이','도쿄','쉼표 섬','시드니','두바이','카이로','여행 선물','로마','파리','런던','여행 기금','뉴욕','밴쿠버','하와이']);
+  const positions = getBoardPositions(5);
+  assert.equal(new Set(positions.map(p => p.join(','))).size, 16);
+  positions.forEach(([row, column], index) => {
+    assert.ok(row === 1 || row === 5 || column === 1 || column === 5);
+    const next = positions[(index + 1) % positions.length];
+    assert.equal(Math.abs(row - next[0]) + Math.abs(column - next[1]), 1);
+  });
+});
+
+for (const side of [5, 10]) {
+  test(`${side}칸 판의 출발 지원금과 두 이벤트 위치`, () => {
+    const game = createGame(['가','나'], side);
+    game.players[0].position = getBoardTiles(side).length - 1;
+    const passed = roll(game, [1,2]);
+    assert.equal(passed.players[0].position, 2);
+    assert.equal(passed.players[0].money, 1520);
+    game.players[0].position = (side - 1) * 2 - 2;
+    assert.equal(roll(game, [1,1]).players[0].money, 1650);
+    game.players[0].position = (side - 1) * 3 - 2;
+    assert.equal(roll(game, [1,1]).players[0].money, 1400);
+  });
+}
+
+test('작은 판의 구매와 통행료는 작은 판 도시를 참조하고 판 크기를 유지한다', () => {
+  const game = createGame(['가','나'], 5);
+  game.players.forEach(p => { p.position = 3; });
+  const bought = buy(roll(game, [1,2]));
+  assert.equal(bought.players[0].money, 1280); // 두바이 220만
+  const paid = roll(endTurn(bought), [1,2]);
+  assert.equal(paid.players[0].money, 1350); // 통행료 70만
+  assert.equal(paid.players[1].money, 1430);
+  assert.equal(paid.owners[6], 0);
+  assert.equal(paid.boardSide, 5);
+  assert.equal(game.players[0].money, 1500);
+});
 
 test('한 변 10칸, 네 코너와 각 변의 도시 8개로 총 36칸을 구성한다', () => {
   assert.equal(tiles.length, 36);

@@ -1,6 +1,11 @@
 export type Tile = { name: string; icon: string; price: number; rent: number; group: string };
 export const BOARD_SIDE = 10;
 export const CORNER_INTERVAL = BOARD_SIDE - 1;
+export type BoardSide = 5 | 10;
+export const WIDE_BOARD_MIN_WIDTH = 768;
+export function boardSideForWidth(width: number): BoardSide {
+  return width >= WIDE_BOARD_MIN_WIDTH ? 10 : 5;
+}
 export const tiles: Tile[] = [
   { name: '출발', icon: '⚑', price: 0, rent: 0, group: 'special' },
   { name: '서울', icon: '♜', price: 120, rent: 30, group: 'mint' },
@@ -40,28 +45,39 @@ export const tiles: Tile[] = [
   { name: '부에노스아이레스', icon: '♜', price: 410, rent: 165, group: 'blue' },
 ];
 // Start at bottom right, then move left, up, right, and down.
-export const boardPositions = Array.from({ length: CORNER_INTERVAL * 4 }, (_, index) => {
-  const edge = Math.floor(index / CORNER_INTERVAL);
-  const offset = index % CORNER_INTERVAL;
-  if (edge === 0) return [BOARD_SIDE, BOARD_SIDE - offset];
-  if (edge === 1) return [BOARD_SIDE - offset, 1];
-  if (edge === 2) return [1, 1 + offset];
-  return [1 + offset, BOARD_SIDE];
-});
+export function getBoardTiles(side: BoardSide): Tile[] {
+  return side === 10 ? tiles : tiles.filter((_, index) => index % CORNER_INTERVAL < 4);
+}
+export function getBoardPositions(side: BoardSide): number[][] {
+  const interval = side - 1;
+  return Array.from({ length: interval * 4 }, (_, index) => {
+    const edge = Math.floor(index / interval);
+    const offset = index % interval;
+    if (edge === 0) return [side, side - offset];
+    if (edge === 1) return [side - offset, 1];
+    if (edge === 2) return [1, 1 + offset];
+    return [1 + offset, side];
+  });
+}
+export const boardPositions = getBoardPositions(BOARD_SIDE);
 export type Player = { name: string; money: number; position: number; bankrupt: boolean };
 export type Game = {
+  readonly boardSide: BoardSide;
   players: Player[]; owners: Record<number, number>; current: number;
   phase: 'roll' | 'purchase' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
-export function createGame(names: string[]): Game {
+export function createGame(names: string[], boardSide: BoardSide = 10): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
-  return { players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
+  if (boardSide !== 5 && boardSide !== 10) throw new Error('지원하지 않는 보드 크기입니다.');
+  return { boardSide, players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[]): Game {
   if (game.phase !== 'roll') return game;
   if (dice.length !== 2 || dice.some(d => !Number.isInteger(d) || d < 1 || d > 6)) throw new Error('올바르지 않은 주사위입니다.');
   const next = structuredClone(game);
+  const tiles = getBoardTiles(next.boardSide);
+  const cornerInterval = next.boardSide - 1;
   const player = next.players[next.current];
   const destination = player.position + dice[0] + dice[1];
   next.dice = dice;
@@ -77,8 +93,8 @@ export function roll(game: Game, dice: number[]): Game {
     player.money -= payment;
     next.players[owner].money += payment;
     addLog(next, `${next.players[owner].name}에게 통행료 ${payment}만 원을 냈어요.`);
-  } else if (player.position === CORNER_INTERVAL * 2) { player.money += 150; addLog(next, '여행 선물로 150만 원을 받았어요!'); }
-  else if (player.position === CORNER_INTERVAL * 3) { const payment = Math.min(player.money, 100); player.money -= payment; addLog(next, `여행 기금 ${payment}만 원을 냈어요.`); }
+  } else if (player.position === cornerInterval * 2) { player.money += 150; addLog(next, '여행 선물로 150만 원을 받았어요!'); }
+  else if (player.position === cornerInterval * 3) { const payment = Math.min(player.money, 100); player.money -= payment; addLog(next, `여행 기금 ${payment}만 원을 냈어요.`); }
   if (player.money === 0) {
     player.bankrupt = true;
     for (const [position, id] of Object.entries(next.owners)) if (id === next.current) delete next.owners[Number(position)];
@@ -91,7 +107,7 @@ export function buy(game: Game): Game {
   if (game.phase !== 'purchase') return game;
   const next = structuredClone(game);
   const player = next.players[next.current];
-  const tile = tiles[player.position];
+  const tile = getBoardTiles(next.boardSide)[player.position];
   if (player.money < tile.price) return game;
   player.money -= tile.price;
   next.owners[player.position] = next.current;
