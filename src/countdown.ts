@@ -3,7 +3,7 @@ export function startCountdown(options: {
   onTick: (remaining: number) => void;
   onComplete: () => void;
 }): () => void {
-  let remaining = 3;
+  let remaining = 2;
   let active = true;
   options.onTick(remaining);
   const cancel = () => {
