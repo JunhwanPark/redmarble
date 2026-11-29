@@ -25,6 +25,7 @@ test('명소 사진과 출처·라이선스를 읽고 같은 사진 요청은 �
   assert.equal(result.license, 'CC BY-SA 4.0');
   assert.ok(calls[0].includes('pilicense=free'));
   assert.ok(calls[0].includes('origin=*'));
+  assert.equal(new URL(calls[1]).searchParams.get('iiurlwidth'), '320');
   assert.deepEqual(await loadDestinationPhoto('테스트 도시 A', '테스트 명소 A', signal, fetcher), result);
   assert.equal(calls.length, 2);
 });

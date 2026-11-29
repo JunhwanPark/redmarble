@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, copyFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { cityPool } from '../src/cities.ts';
-import { parseDestinationPhoto } from '../src/photos.ts';
+import { parseDestinationPhoto, PHOTO_WIDTH } from '../src/photos.ts';
 
 const cache = resolve('.photo-cache');
 const output = resolve('dist/photos');
@@ -16,7 +16,7 @@ const pending = [];
 const photos = {};
 let missing = 0;
 async function prepare(city) {
-  const key = createHash('sha256').update(`${city.name}|${city.landmark}`).digest('hex').slice(0, 20);
+  const key = createHash('sha256').update(`thumb-${PHOTO_WIDTH}|${city.name}|${city.landmark}`).digest('hex').slice(0, 20);
   const metaPath = resolve(cache, `${key}.json`);
   try {
     let photo;
@@ -84,7 +84,7 @@ async function queryTitles(titles, parameters) {
   return result;
 }
 for (const city of cities) {
-  const key = createHash('sha256').update(`${city.name}|${city.landmark}`).digest('hex').slice(0, 20);
+  const key = createHash('sha256').update(`thumb-${PHOTO_WIDTH}|${city.name}|${city.landmark}`).digest('hex').slice(0, 20);
   try {
     const photo = JSON.parse(await readFile(resolve(cache, `${key}.json`), 'utf8'));
     if (!new RegExp(`^${key}\\.(jpg|png|webp)$`).test(photo.filename)) throw Error('bad cache filename');
@@ -94,7 +94,7 @@ for (const city of cities) {
 }
 console.log(`Photo cache: ${queue.length}; fetching metadata for ${pending.length} cities in batches.`);
 const articles = await queryTitles([...new Set(pending.flatMap(city => [city.landmark, city.name]))], { prop: 'pageimages|info', piprop: 'name', pilicense: 'free', inprop: 'url' });
-const files = await queryTitles([...new Set([...articles.values()].filter(page => page.pageimage).map(page => `File:${page.pageimage}`))], { prop: 'imageinfo', iiprop: 'url|extmetadata|mime', iiurlwidth: '640' });
+const files = await queryTitles([...new Set([...articles.values()].filter(page => page.pageimage).map(page => `File:${page.pageimage}`))], { prop: 'imageinfo', iiprop: 'url|extmetadata|mime', iiurlwidth: String(PHOTO_WIDTH) });
 queue.push(...pending);
 await Promise.all(Array.from({ length: 3 }, async () => {
   while (queue.length) await prepare(queue.shift());

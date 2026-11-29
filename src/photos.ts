@@ -7,6 +7,7 @@ export type DestinationPhoto = {
   license: string;
   licenseUrl: string;
 };
+export const PHOTO_WIDTH = 320;
 
 const API = 'https://ko.wikipedia.org/w/api.php';
 const cache = new Map<string, DestinationPhoto>();
@@ -56,7 +57,7 @@ export async function loadDestinationPhoto(
     try {
       const [article] = await pages({ titles: name, redirects: '1', prop: 'pageimages|info', piprop: 'name', pilicense: 'free', inprop: 'url' }, signal, fetcher);
       if (!article?.pageimage) continue;
-      const [file] = await pages({ titles: `File:${article.pageimage}`, prop: 'imageinfo', iiprop: 'url|extmetadata|mime', iiurlwidth: '640' }, signal, fetcher);
+      const [file] = await pages({ titles: `File:${article.pageimage}`, prop: 'imageinfo', iiprop: 'url|extmetadata|mime', iiurlwidth: String(PHOTO_WIDTH) }, signal, fetcher);
       const photo = file ? parseDestinationPhoto(article, file, name) : null;
       if (!photo) continue;
       cache.set(key, photo);

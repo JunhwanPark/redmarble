@@ -104,6 +104,8 @@ Vite + TypeScript를 사용합니다. UI와 순수 게임 규칙을 분리해 �
 
 ## 모바일 수동 검증
 
+사진은 가로 320px 썸네일을 요청해 다운로드 용량을 줄입니다(제공 서버의 규격에 따라 실제 크기는 다를 수 있습니다). 해상도는 캐시 파일 이름에도 반영하므로 기존 고해상도 사진이 그대로 재사용되지 않습니다. 이 변경의 첫 배포에서는 사진을 다시 준비합니다.
+
 360px / 390px / 430px 모바일 화면, 767px / 768px 전환 경계와 태블릿·PC 화면을 확인합니다. 준비 화면에서는 판 크기가 전환되고, 진행 중에는 회전·창 크기 변경에도 도시·소유권·현재 위치가 유지되는지 확인합니다. 이름 12자, 4명 같은 칸 도착, 구매·건너뛰기, 통행료, 승리 후 재시작, 규칙 창 스크롤과 닫기를 확인하세요. iOS Safari와 Android Chrome 실기기 검증은 별도로 필요합니다.
 
 사진 조회 구현 참고: [MediaWiki PageImages](https://www.mediawiki.org/wiki/Extension:PageImages#API), [Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo), [CORS](https://www.mediawiki.org/wiki/API:Cross-site_requests).
