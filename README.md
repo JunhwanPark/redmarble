@@ -1,1 +1,72 @@
-# redmarble
+# Redmarble · 레드마블
+
+가족이 모바일에서 함께 즐길 도시 여행 보드게임. **한 기기를 돌려가며 2~4명이 플레이하는 정적 웹게임**으로 개발합니다. 현재는 간단한 규칙으로 플레이할 수 있는 개발 프로토타입입니다. 기존 게임의 로고·이미지·보드를 사용하지 않고 자체 화면을 사용합니다.
+
+사이트를 열고 이름과 인원을 정한 뒤 시작하세요. 각자 주사위·도시 구매를 조작하고, 차례가 끝나면 다음 가족에게 기기를 건네면 됩니다. 게임 계산과 진행 상태는 해당 기기의 브라우저에서 처리합니다. 회원가입, 게임 서버, 데이터베이스와 API 키 없이 GitHub Pages에서 동작합니다.
+
+## 시작하기
+
+Node.js 22.18 이상과 npm이 필요합니다.
+
+```sh
+npm ci
+npm run dev
+```
+
+PC에서 `http://localhost:5173/redmarble/`을 엽니다. 같은 Wi-Fi의 휴대폰에서는 `http://PC의-IP:5173/redmarble/`로 접속합니다. 필요하면 방화벽에서 개발 서버의 사설 네트워크 접근을 허용하세요. 개발 서버는 신뢰하는 네트워크에서 실행하세요.
+
+```sh
+npm test        # 게임 규칙 테스트
+npm run build   # TypeScript 검사 + dist 생성
+npm run check   # 테스트 + 빌드
+npm run preview # 빌드 결과 확인
+```
+
+빌드 미리보기 주소는 `http://localhost:4173/redmarble/`입니다.
+
+## GitHub Pages 자동 배포
+
+배포 대상 주소: **https://JunhwanPark.github.io/redmarble/**
+
+저장소에서 최초 1회 다음 설정을 적용합니다.
+
+1. GitHub 저장소의 **Settings → General → Danger Zone → Change repository visibility**에서 Public 여부를 확인합니다. 이미 Public이면 변경하지 않습니다.
+2. **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 선택합니다. 브랜치 배포나 `gh-pages` 브랜치는 사용하지 않습니다.
+3. 이 프로젝트의 파일을 `main` 브랜치에 커밋하고 push합니다. `.github/workflows/ci.yml`과 `package-lock.json`도 포함합니다.
+4. **Actions → Check and deploy to GitHub Pages**에서 `build`, `deploy` 성공을 확인하고 위 주소로 접속합니다.
+
+이후 `main`에 push할 때마다 `npm ci` → 규칙 테스트 → TypeScript 검사 → Vite 빌드 → Pages 배포가 자동 실행됩니다. 테스트나 빌드가 실패하면 새 버전은 배포되지 않습니다. PR은 검증만 하고 공개 배포하지 않습니다. 수동 재배포는 Actions의 **Run workflow**에서 `main`을 선택해 실행합니다.
+
+별도 PAT나 저장소 Secret 없이 GitHub가 발급하는 `GITHUB_TOKEN`과 OIDC 권한을 사용합니다. 조직 정책이나 `github-pages` 환경 보호 규칙으로 실행이 제한되면 해당 설정을 확인하세요. `package.json`의 `private: true`는 npm 패키지 게시 방지 설정이며 GitHub 저장소 공개 여부와 무관합니다.
+
+`vite.config.ts`의 `base: '/redmarble/'`와 홈 링크가 저장소 하위 경로를 지원합니다. 저장소 이름이나 커스텀 도메인을 바꾸면 `base`도 수정하세요. `dist/`를 직접 커밋할 필요는 없습니다.
+
+설정 근거: [Vite GitHub Pages 안내](https://vite.dev/guide/static-deploy.html#github-pages), [GitHub Pages 워크플로 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+## 현재 기능과 제한
+
+- 모바일 반응형 보드, 이름 입력, 2~4명 설정
+- 주사위 2개, 16칸 이동, 도시 구매, 통행료, 출발 지원금
+- 선물/기금 이벤트, 탈락 처리, 마지막 생존자 승리, 여행 기록
+- 키보드 포커스, 입력 레이블, 규칙 안내
+
+각자 1,500만 원으로 시작합니다. 출발점을 지나면 200만 원, 선물 칸에서는 150만 원을 받습니다. 기금 칸에서는 최대 100만 원을 냅니다. 이동 후 잔액이 0원이면 탈락하고 도시를 반납합니다. 도시 구매에 잔액 전부를 써도 구매 직후에는 탈락하지 않고 다음 이동에서 판정합니다. 더블 추가 턴, 건물, 대출, 거래는 없습니다.
+
+**아직 없는 기능:** 저장/이어하기, 봇, PWA 설치와 오프라인 실행 보장. 새로고침하면 진행 상황이 사라집니다. 외부 폰트나 API 요청 없이 기기의 시스템 글꼴과 배포된 파일만 사용합니다. 최초 접속과 새로고침 시에는 인터넷 연결이 필요하며, 페이지 로드가 끝나면 게임 진행을 위해 서버와 통신하지 않습니다.
+
+## 구조
+
+```text
+src/game.ts       순수 게임 규칙과 상태 전이
+src/main.ts       화면과 입력 처리
+src/style.css     화면 스타일
+tests/           게임 규칙 테스트
+public/          정적 리소스
+docs/ROADMAP.md   다음 개발 단계
+```
+
+Vite + TypeScript를 사용합니다. UI와 순수 게임 규칙을 분리해 브라우저에서 실행하고 규칙을 독립적으로 테스트합니다. `package-lock.json`을 함께 관리하고 Actions에서 생성한 `dist/`를 GitHub Pages로 배포합니다. 런타임은 HTML·CSS·JavaScript·SVG 정적 파일만으로 구성됩니다. 온라인 멀티플레이는 개발 범위에 포함하지 않습니다.
+
+## 모바일 수동 검증
+
+360px / 390px / 430px 세로 화면과 가로 화면을 확인합니다. 이름 12자, 4명 같은 칸 도착, 구매·건너뛰기, 통행료, 승리 후 재시작, 규칙 창 스크롤과 닫기를 확인하세요. iOS Safari와 Android Chrome 실기기 검증은 별도로 필요합니다.
