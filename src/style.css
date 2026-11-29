@@ -133,6 +133,7 @@
   body { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 }
 button:disabled { cursor: default; opacity: .65; }
+.landmark-badge:disabled { opacity: 1; }
 .history summary { cursor: pointer; font-size: 12px; font-weight: 700; padding: 10px 0; }
 @media (max-width: 767px) {
   .playing header { padding: 4px 12px; min-height: 48px; }
