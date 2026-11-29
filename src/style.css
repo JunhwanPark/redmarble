@@ -15,3 +15,19 @@
 .scroll-hint { color: #7f867e; text-align: center; font-size: 10px; line-height: 1.6; margin: 4px 0 0; }
 @media (min-width: 1051px) { .game-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; } }
 @media (max-width: 1050px) { .game-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Reserve the same space in every turn phase so the primary action stays put. */
+.turn-heading h2 { min-height: 72px; line-height: 1.5; overflow-wrap: anywhere; }
+.turn-heading > .muted { min-height: 44px; margin: 0; }
+.play-panel .player-row { min-height: 64px; }
+.play-panel .player-row strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turn-actions { display: grid; grid-template-rows: 92px 56px 56px 24px; }
+.action-details { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px dashed #dddfd2; }
+.action-details > span { min-width: 0; font-size: 11px; color: #7e8778; line-height: 1.7; overflow-wrap: anywhere; }
+.action-details > strong { flex-shrink: 0; font-size: 20px; white-space: nowrap; }
+.action-details small { margin-left: 4px; font-size: 10px; color: #8b9385; font-weight: 500; }
+.turn-actions > .primary { height: 56px; padding: 8px 12px; line-height: 1.4; }
+.secondary-slot { padding-top: 12px; }
+.secondary-slot .secondary { margin: 0; }
+.keyboard-hint { margin: 8px 0 0; text-align: center; font-size: 10px; color: #8b9385; }
+@media (hover: none) and (pointer: coarse) { .keyboard-hint { visibility: hidden; } }

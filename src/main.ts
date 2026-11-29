@@ -57,6 +57,28 @@ function playPanel(state: Game) {
   const current = state.players[state.current];
   const tile = getBoardTiles(state.boardSide)[current.position];
   const winner = state.players.find(p => !p.bankrupt)!;
-  return `<section class="panel"><span class="eyebrow">TURN ${state.turns.toString().padStart(2, '0')}</span><h2>${state.phase === 'finished' ? `${escape(winner.name)} 승리!` : `${escape(current.name)}의 차례`}</h2><p class="muted" role="status">${state.phase === 'roll' ? '기기를 받았다면 주사위를 굴려주세요.' : state.phase === 'finished' ? '함께한 여행, 즐거우셨나요?' : `${tile.name}에 도착했어요.`}</p><div class="players">${state.players.map((p, i) => `<div class="player-row ${state.current === i ? 'current' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}</strong><small>${p.bankrupt ? '여행 종료' : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b>${money(p.money)}<small> 만</small></b></div>`).join('')}</div>${state.phase === 'purchase' ? `<div class="ticket"><span>${tile.name} · 통행료 ${tile.rent}만</span><strong>${tile.price}<small>만 원</small></strong></div><button class="primary" id="buy">도시 구매하기</button><button class="secondary" id="next">구매하지 않고 다음 차례</button>` : state.phase === 'roll' ? '<button class="primary" id="roll">주사위 굴리기 <span>⚄</span></button>' : state.phase === 'end' ? '<button class="primary" id="next">다음 여행자에게 기기 전달 <span>→</span></button>' : ''}<button class="text-button" id="restart">${state.phase === 'finished' ? '새 여행 시작하기' : '여행 다시 준비하기'}</button></section><section class="history"><h3>여행 기록 <span>↙</span></h3><ol aria-live="polite" aria-relevant="additions">${state.log.slice(0, 5).map((line, i) => `<li${i === 0 ? ' class="latest"' : ''}>${escape(line)}</li>`).join('')}</ol></section>`;
+  return `<section class="panel play-panel"><div class="turn-heading"><span class="eyebrow">TURN ${state.turns.toString().padStart(2, '0')}</span><h2>${state.phase === 'finished' ? `${escape(winner.name)} 승리!` : `${escape(current.name)}의 차례`}</h2><p class="muted" role="status">${state.phase === 'roll' ? '기기를 받았다면 주사위를 굴려주세요.' : state.phase === 'finished' ? '함께한 여행, 즐거우셨나요?' : `${tile.name}에 도착했어요.`}</p></div><div class="players">${state.players.map((p, i) => `<div class="player-row ${state.current === i ? 'current' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}</strong><small>${p.bankrupt ? '여행 종료' : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b>${money(p.money)}<small> 만</small></b></div>`).join('')}</div><div class="turn-actions"><div class="action-details">${state.phase === 'purchase' ? `<span>${tile.name}<br />통행료 ${tile.rent}만 원</span><strong>${tile.price}<small>만 원</small></strong>` : `<span>${state.phase === 'roll' ? '다음 도시로 떠날 준비가 됐나요?' : state.phase === 'finished' ? '다음 여행도 함께해요.' : '이번 차례를 마쳤어요.'}</span>`}</div>${state.phase === 'purchase' ? '<button class="primary" id="buy" data-primary-action aria-keyshortcuts="Space">도시 구매하기</button>' : state.phase === 'roll' ? '<button class="primary" id="roll" data-primary-action aria-keyshortcuts="Space">주사위 굴리기 <span>⚄</span></button>' : state.phase === 'end' ? '<button class="primary" id="next" data-primary-action aria-keyshortcuts="Space">다음 여행자에게 기기 전달 <span>→</span></button>' : '<button class="primary" disabled>여행 완료</button>'}<div class="secondary-slot">${state.phase === 'purchase' ? '<button class="secondary" id="next">구매하지 않고 다음 차례</button>' : ''}</div><p class="keyboard-hint">스페이스 키로 빨간 버튼 실행</p></div><button class="text-button" id="restart">${state.phase === 'finished' ? '새 여행 시작하기' : '여행 다시 준비하기'}</button></section><section class="history"><h3>여행 기록 <span>↙</span></h3><ol aria-live="polite" aria-relevant="additions">${state.log.slice(0, 5).map((line, i) => `<li${i === 0 ? ' class="latest"' : ''}>${escape(line)}</li>`).join('')}</ol></section>`;
 }
+// Register once: render() replaces the controls after every action.
+let spaceHeld = false;
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+  if (!game || document.querySelector('dialog[open]')) return;
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+  const focusedControl = target?.closest('button, a, [role="button"]');
+  if (focusedControl && !focusedControl.matches('[data-primary-action]')) return;
+  const button = document.querySelector<HTMLButtonElement>('[data-primary-action]');
+  if (!button || button.disabled) return;
+  event.preventDefault();
+  if (spaceHeld || event.repeat) return;
+  spaceHeld = true;
+  button.click();
+});
+document.addEventListener('keyup', event => {
+  if (event.code !== 'Space') return;
+  if (spaceHeld) event.preventDefault();
+  spaceHeld = false;
+});
+window.addEventListener('blur', () => { spaceHeld = false; });
 render();
