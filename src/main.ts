@@ -95,13 +95,23 @@ function render() {
     const tile = game.boardTiles[player.position];
     const landmark = landmarkPrice(tile);
     const total = tile.price + landmark;
-    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title">${tile.icon} ${escape(tile.name)} 구매</h2><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure><button class="purchase-choice" data-purchase="city"><strong>도시만 구매 · <span class="amount-expense">−${money(tile.price)}만 원</span></strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" ${player.money < total ? 'disabled' : ''}><strong>도시 + ${escape(tile.landmark ?? tile.name)} · <span class="amount-expense">−${money(total)}만 원</span></strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase">구매 안 하기</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title">${tile.icon} ${escape(tile.name)} 구매</h2><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure><button class="purchase-choice" data-purchase="city" aria-keyshortcuts="1"><strong>[1] 도시만 구매 · <span class="amount-expense">−${money(tile.price)}만 원</span></strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" aria-keyshortcuts="2" ${player.money < total ? 'disabled' : ''}><strong>[2] 도시 + ${escape(tile.landmark ?? tile.name)} · <span class="amount-expense">−${money(total)}만 원</span></strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase" aria-keyshortcuts="3">[3] 구매 안 하기</button></dialog>`);
     root.querySelectorAll<HTMLButtonElement>('[data-purchase]').forEach(button => button.addEventListener('click', () => {
       if (moving) return;
       game = buy(game!, button.dataset.purchase === 'landmark');
       render();
     }));
     const purchaseDialog = root.querySelector<HTMLDialogElement>('#purchase-options')!;
+    purchaseDialog.addEventListener('keydown', event => {
+      if (moving || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+      const selector = { '1': '[data-purchase="city"]', '2': '[data-purchase="landmark"]', '3': '#close-purchase' }[event.key];
+      if (!selector || !purchaseDialog.open) return;
+      event.preventDefault();
+      const button = purchaseDialog.querySelector<HTMLButtonElement>(selector);
+      if (button && !button.disabled) button.click();
+    });
     const decline = () => { game = declinePurchase(game!); render(); };
     root.querySelector('#close-purchase')!.addEventListener('click', decline);
     purchaseDialog.addEventListener('cancel', event => { event.preventDefault(); decline(); });
