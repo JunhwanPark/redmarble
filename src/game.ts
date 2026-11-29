@@ -150,6 +150,9 @@ export function buy(game: Game): Game {
 export function endTurn(game: Game): Game {
   if (game.phase !== 'end' && game.phase !== 'purchase') return game;
   const next = structuredClone(game);
+  if (next.extraRoll && !next.players[next.current].bankrupt) {
+    addLog(next, `${next.players[next.current].name}, 도착 칸 처리를 마쳤어요. 추가 주사위를 굴려주세요.`);
+  }
   if (!next.extraRoll || next.players[next.current].bankrupt) {
     do { next.current = (next.current + 1) % next.players.length; } while (next.players[next.current].bankrupt);
   }

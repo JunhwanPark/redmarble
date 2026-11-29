@@ -23,6 +23,49 @@ test('작은 판은 기존 도시 12개와 코너 4개로 연결한다', () => {
 });
 
 for (const side of [5, 10]) {
+  test(`${side}칸 판에서 더블 뒤 두 번의 도착 통행료를 각각 정산한다`, () => {
+    const game = createGame(['가','나'], side);
+    game.owners[2] = 1;
+    game.owners[5] = 1;
+    const first = roll(game, [1,1]);
+    assert.equal(first.players[0].position, 2);
+    assert.equal(first.players[0].money, 1460);
+    assert.equal(first.players[1].money, 1540);
+    assert.equal(first.extraRoll, true);
+    const ready = endTurn(first);
+    assert.equal(ready.phase, 'roll');
+    assert.equal(ready.players[0].position, 2);
+    assert.equal(ready.players[0].money, 1460);
+    const second = roll(ready, [1,2]);
+    assert.equal(second.players[0].position, 5);
+    assert.equal(second.players[0].money, 1400);
+    assert.equal(second.players[1].money, 1600);
+    assert.equal(endTurn(second).current, 1);
+  });
+  test(`${side}칸 판에서 더블의 첫 도시와 추가 이동의 도시를 각각 구매한다`, () => {
+    const first = roll(createGame(['가','나'], side), [1,1]);
+    assert.equal(roll(first, [1,2]), first);
+    const firstPurchase = buy(first);
+    assert.equal(firstPurchase.owners[2], 0);
+    assert.equal(firstPurchase.players[0].money, 1360);
+    const second = roll(endTurn(firstPurchase), [1,2]);
+    assert.equal(second.phase, 'purchase');
+    const secondPurchase = buy(second);
+    assert.equal(secondPurchase.owners[2], 0);
+    assert.equal(secondPurchase.owners[5], 0);
+    assert.equal(secondPurchase.players[0].money, 1160);
+  });
+  test(`${side}칸 판에서 더블의 선물을 수령한 후 추가 이동의 기금을 따로 낸다`, () => {
+    const game = createGame(['가','나'], side);
+    game.travelFund = 200;
+    game.players[0].position = (side - 1) * 2 - 8;
+    const first = roll(game, [4,4]);
+    assert.equal(first.players[0].money, 1700);
+    assert.equal(first.travelFund, 0);
+    const second = roll(endTurn(first), side === 5 ? [1,3] : [4,5]);
+    assert.equal(second.players[0].money, 1600);
+    assert.equal(second.travelFund, 100);
+  });
   test(`${side}칸 판에서 무인도는 도착 후 3회 실패하면 다음 차례에 출발한다`, () => {
     let game = createGame(['가','나'], side);
     game.players[0].position = side - 4;
