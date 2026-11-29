@@ -1,5 +1,5 @@
 import './style.css';
-import { tiles, createGame, roll, buy, endTurn } from './game.ts';
+import { tiles, createGame, roll, buy, endTurn, boardPositions } from './game.ts';
 import type { Game } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
@@ -13,15 +13,20 @@ function header() {
   return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark">⚄</span> redmarble<span class="brand-dot">.</span></a><button class="quiet" id="rules">게임 방법 <span>↗</span></button></header>`;
 }
 function board(state: Game | null) {
-  const positions = [[5,5],[5,4],[5,3],[5,2],[5,1],[4,1],[3,1],[2,1],[1,1],[1,2],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5]];
-  return `<div class="board" aria-label="16칸 여행 보드">${tiles.map((tile, i) => {
+  const positions = boardPositions;
+  return `<div class="board" aria-label="36칸 여행 보드">${tiles.map((tile, i) => {
     const owner = state?.owners[i];
     const present = state?.players.map((p, id) => p.position === i && !p.bankrupt ? `<span class="token" style="--player:${colors[id]}" title="${escape(p.name)}">${id + 1}</span>` : '').join('') ?? '';
-    return `<div class="tile ${tile.group} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유"` : ''}><span class="tile-icon" aria-hidden="true">${tile.icon}</span><strong>${tile.name}</strong><small>${tile.price ? `${tile.price}만` : i === 0 ? '+200만' : '잠깐의 여유'}</small><div class="tokens">${present}</div>${owner !== undefined ? `<span class="owner">${owner + 1}번 소유</span>` : ''}</div>`;
+    return `<div class="tile ${tile.group} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유"` : ''}><span class="tile-icon" aria-hidden="true">${tile.icon}</span><strong>${tile.name}</strong><small>${tile.price ? `${tile.price}만` : i === 0 ? '+20만' : '잠깐의 여유'}</small><div class="tokens">${present}</div>${owner !== undefined ? `<span class="owner">${owner + 1}번 소유</span>` : ''}</div>`;
   }).join('')}<div class="board-center"><span class="eyebrow">OUR LITTLE WORLD</span><div class="globe" aria-hidden="true">◎<span>✈</span></div><h2>함께라서<br />즐거운 여행.</h2><p>어디로 떠나볼까요?</p><div class="dice" aria-label="주사위 ${state?.dice.join(', ') ?? '1, 1'}"><span>${['⚀','⚁','⚂','⚃','⚄','⚅'][(state?.dice[0] ?? 1) - 1]}</span><span>${['⚀','⚁','⚂','⚃','⚄','⚅'][(state?.dice[1] ?? 1) - 1]}</span></div></div></div>`;
 }
 function render() {
-  root.innerHTML = `${header()}<main><div class="intro"><div><span class="eyebrow">FAMILY BOARD GAME · 01</span><h1>우리 가족의<br class="mobile-break" /> 세계 여행 <span>✦</span></h1><p>작은 화면에 모여, 커다란 추억을 만들어요.</p></div><span class="badge"><i></i> ${game ? '여행 중' : '한 기기 플레이'} · 2–4명</span></div><div class="game-layout"><section class="board-wrap">${board(game)}<p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. 각자 1,500만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>출발점을 지나면 200만 원, 여행 선물은 150만 원을 받아요. 여행 기금에서는 100만 원을 내요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">더블 추가 턴, 건물, 대출은 없는 간단한 자체 규칙입니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
+  root.innerHTML = `${header()}<main><div class="intro"><div><span class="eyebrow">FAMILY BOARD GAME · 01</span><h1>우리 가족의<br class="mobile-break" /> 세계 여행 <span>✦</span></h1><p>작은 화면에 모여, 커다란 추억을 만들어요.</p></div><span class="badge"><i></i> ${game ? '여행 중' : '한 기기 플레이'} · 2–4명</span></div><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 10칸 · 도시 32개 · 코너 4개 / 좌우로 밀어 보세요 ↔</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. 각자 1,500만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>출발점을 지나면 20만 원, 여행 선물은 150만 원을 받아요. 여행 기금에서는 100만 원을 내요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">더블 추가 턴, 건물, 대출은 없는 간단한 자체 규칙입니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
+  const scroller = document.querySelector<HTMLDivElement>('.board-scroll')!;
+  const activeTile = scroller.querySelector<HTMLElement>('.tile.active');
+  scroller.scrollLeft = activeTile
+    ? activeTile.offsetLeft - (scroller.clientWidth - activeTile.clientWidth) / 2
+    : scroller.scrollWidth;
   document.querySelector('#rules')!.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#help')!.showModal());
   document.querySelector('#close-help')!.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#help')!.close());
   if (!game) {

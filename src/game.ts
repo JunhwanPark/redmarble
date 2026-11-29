@@ -1,22 +1,53 @@
 export type Tile = { name: string; icon: string; price: number; rent: number; group: string };
+export const BOARD_SIDE = 10;
+export const CORNER_INTERVAL = BOARD_SIDE - 1;
 export const tiles: Tile[] = [
   { name: '출발', icon: '⚑', price: 0, rent: 0, group: 'special' },
   { name: '서울', icon: '♜', price: 120, rent: 30, group: 'mint' },
   { name: '타이베이', icon: '♧', price: 140, rent: 40, group: 'mint' },
   { name: '도쿄', icon: '♜', price: 180, rent: 50, group: 'mint' },
+  { name: '마닐라', icon: '♧', price: 190, rent: 55, group: 'mint' },
+  { name: '싱가포르', icon: '♜', price: 200, rent: 60, group: 'mint' },
+  { name: '방콕', icon: '♧', price: 210, rent: 65, group: 'mint' },
+  { name: '하노이', icon: '♜', price: 220, rent: 70, group: 'mint' },
+  { name: '자카르타', icon: '♧', price: 230, rent: 75, group: 'mint' },
   { name: '쉼표 섬', icon: '☀', price: 0, rent: 0, group: 'special' },
   { name: '시드니', icon: '♧', price: 200, rent: 60, group: 'gold' },
   { name: '두바이', icon: '♜', price: 220, rent: 70, group: 'gold' },
   { name: '카이로', icon: '△', price: 240, rent: 80, group: 'gold' },
+  { name: '이스탄불', icon: '♜', price: 250, rent: 85, group: 'gold' },
+  { name: '아테네', icon: '♧', price: 260, rent: 90, group: 'gold' },
+  { name: '델리', icon: '♜', price: 270, rent: 95, group: 'gold' },
+  { name: '뭄바이', icon: '♧', price: 280, rent: 100, group: 'gold' },
+  { name: '멜버른', icon: '♜', price: 290, rent: 105, group: 'gold' },
   { name: '여행 선물', icon: '✦', price: 0, rent: 0, group: 'special' },
   { name: '로마', icon: '♜', price: 260, rent: 90, group: 'rose' },
   { name: '파리', icon: '♧', price: 280, rent: 100, group: 'rose' },
   { name: '런던', icon: '♜', price: 300, rent: 110, group: 'rose' },
+  { name: '베를린', icon: '♧', price: 310, rent: 115, group: 'rose' },
+  { name: '마드리드', icon: '♜', price: 320, rent: 120, group: 'rose' },
+  { name: '리스본', icon: '♧', price: 330, rent: 125, group: 'rose' },
+  { name: '프라하', icon: '♜', price: 340, rent: 130, group: 'rose' },
+  { name: '암스테르담', icon: '♧', price: 350, rent: 135, group: 'rose' },
   { name: '여행 기금', icon: '♡', price: 0, rent: 0, group: 'special' },
   { name: '뉴욕', icon: '♜', price: 320, rent: 120, group: 'blue' },
   { name: '밴쿠버', icon: '♧', price: 340, rent: 130, group: 'blue' },
   { name: '하와이', icon: '☀', price: 360, rent: 140, group: 'blue' },
+  { name: '로스앤젤레스', icon: '♜', price: 370, rent: 145, group: 'blue' },
+  { name: '샌프란시스코', icon: '♧', price: 380, rent: 150, group: 'blue' },
+  { name: '토론토', icon: '♜', price: 390, rent: 155, group: 'blue' },
+  { name: '리우', icon: '♧', price: 400, rent: 160, group: 'blue' },
+  { name: '부에노스아이레스', icon: '♜', price: 410, rent: 165, group: 'blue' },
 ];
+// Start at bottom right, then move left, up, right, and down.
+export const boardPositions = Array.from({ length: CORNER_INTERVAL * 4 }, (_, index) => {
+  const edge = Math.floor(index / CORNER_INTERVAL);
+  const offset = index % CORNER_INTERVAL;
+  if (edge === 0) return [BOARD_SIDE, BOARD_SIDE - offset];
+  if (edge === 1) return [BOARD_SIDE - offset, 1];
+  if (edge === 2) return [1, 1 + offset];
+  return [1 + offset, BOARD_SIDE];
+});
 export type Player = { name: string; money: number; position: number; bankrupt: boolean };
 export type Game = {
   players: Player[]; owners: Record<number, number>; current: number;
@@ -34,7 +65,7 @@ export function roll(game: Game, dice: number[]): Game {
   const player = next.players[next.current];
   const destination = player.position + dice[0] + dice[1];
   next.dice = dice;
-  if (destination >= tiles.length) { player.money += 200; addLog(next, `${player.name}, 출발점을 지나 여행 지원금 200만 원!`); }
+  if (destination >= tiles.length) { player.money += 20; addLog(next, `${player.name}, 출발점을 지나 여행 지원금 20만 원!`); }
   player.position = destination % tiles.length;
   const tile = tiles[player.position];
   addLog(next, `${player.name}, ${dice.join(' + ')} → ${tile.name} 도착`);
@@ -46,8 +77,8 @@ export function roll(game: Game, dice: number[]): Game {
     player.money -= payment;
     next.players[owner].money += payment;
     addLog(next, `${next.players[owner].name}에게 통행료 ${payment}만 원을 냈어요.`);
-  } else if (player.position === 8) { player.money += 150; addLog(next, '여행 선물로 150만 원을 받았어요!'); }
-  else if (player.position === 12) { const payment = Math.min(player.money, 100); player.money -= payment; addLog(next, `여행 기금 ${payment}만 원을 냈어요.`); }
+  } else if (player.position === CORNER_INTERVAL * 2) { player.money += 150; addLog(next, '여행 선물로 150만 원을 받았어요!'); }
+  else if (player.position === CORNER_INTERVAL * 3) { const payment = Math.min(player.money, 100); player.money -= payment; addLog(next, `여행 기금 ${payment}만 원을 냈어요.`); }
   if (player.money === 0) {
     player.bankrupt = true;
     for (const [position, id] of Object.entries(next.owners)) if (id === next.current) delete next.owners[Number(position)];
