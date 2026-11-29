@@ -6,6 +6,7 @@ const root = document.querySelector<HTMLDivElement>('#app')!;
 let game: Game | null = null;
 let playerCount = 2;
 let historyExpanded = false;
+let moving = false;
 const wideScreen = window.matchMedia(`(min-width: ${WIDE_BOARD_MIN_WIDTH}px)`);
 const selectedBoardSide = () => game?.boardSide ?? boardSideForWidth(window.innerWidth);
 wideScreen.addEventListener('change', () => { if (!game) render(); });
@@ -27,12 +28,12 @@ function board(state: Game | null) {
   return `<div class="board ${side === 5 ? 'compact' : 'expanded'}" style="--board-side:${side}" aria-label="${tiles.length}칸 여행 보드">${tiles.map((tile, i) => {
     const owner = state?.owners[i];
     const present = state?.players.map((p, id) => p.position === i && !p.bankrupt ? `<span class="token" style="--player:${colors[id]}" title="${escape(p.name)}">${id + 1}</span>` : '').join('') ?? '';
-    return `<div class="tile ${tile.group} ${i === 0 || i === (side - 1) * 2 || i === (side - 1) * 3 ? 'has-amount' : ''} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유"` : ''}><span class="tile-icon" aria-hidden="true">${tile.icon}</span><strong>${tile.name}</strong><small>${tile.price ? `${tile.price}만` : i === 0 ? '+20만' : i === (side - 1) * 2 ? `적립 ${money(state?.travelFund ?? 0)}만` : i === (side - 1) * 3 ? `-${TRAVEL_FUND_FEE}만` : '휴식'}</small><div class="tokens">${present}</div>${owner !== undefined ? `<span class="owner">${owner + 1}번 소유</span>` : ''}</div>`;
+    return `<div class="tile ${tile.group} ${i === 0 || i === (side - 1) * 2 || i === (side - 1) * 3 ? 'has-amount' : ''} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유"` : ''}><span class="tile-icon" aria-hidden="true">${tile.icon}</span><strong>${tile.name}</strong><small>${tile.price ? `${tile.price}만` : i === 0 ? '+20만' : i === (side - 1) * 2 ? `적립 ${money(state?.travelFund ?? 0)}만` : i === (side - 1) * 3 ? `-${TRAVEL_FUND_FEE}만` : '최대 3회'}</small><div class="tokens">${present}</div>${owner !== undefined ? `<span class="owner">${owner + 1}번 소유</span>` : ''}</div>`;
   }).join('')}<div class="board-center"><span class="eyebrow">OUR LITTLE WORLD</span><div class="globe" aria-hidden="true">◎<span>✈</span></div><h2>함께라서<br />즐거운 여행.</h2><p>어디로 떠나볼까요?</p>${diceDisplay(state)}</div></div>`;
 }
 function render() {
   document.body.classList.toggle('playing', game !== null);
-  root.innerHTML = `${header()}<main><div class="intro"><div><span class="eyebrow">FAMILY BOARD GAME · 01</span><h1>우리 가족의<br class="mobile-break" /> 세계 여행 <span>✦</span></h1><p>작은 화면에 모여, 커다란 추억을 만들어요.</p></div><span class="badge"><i></i> ${game ? '여행 중' : '한 기기 플레이'} · 2–4명</span></div><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 2) * 4}개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. 각자 1,500만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>출발점을 지나면 20만 원을 받아요. 여행 기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행 선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 건물과 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
+  root.innerHTML = `${header()}<main><div class="intro"><div><span class="eyebrow">FAMILY BOARD GAME · 01</span><h1>우리 가족의<br class="mobile-break" /> 세계 여행 <span>✦</span></h1><p>작은 화면에 모여, 커다란 추억을 만들어요.</p></div><span class="badge"><i></i> ${game ? '여행 중' : '한 기기 플레이'} · 2–4명</span></div><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 2) * 4}개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. 각자 1,500만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>무인도에서는 매 차례 더블로 탈출을 시도해요. 실패하면 한 차례 쉬며, 3회 실패 후 다음 차례에는 자유롭게 이동해요. 도착한 차례에는 탈출을 시도하지 않아요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>출발점을 지나면 20만 원을 받아요. 여행 기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행 선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 건물과 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
   const scroller = document.querySelector<HTMLDivElement>('.board-scroll')!;
   const activeTile = scroller.querySelector<HTMLElement>('.tile.active');
   scroller.scrollLeft = activeTile
@@ -48,9 +49,9 @@ function render() {
     document.querySelectorAll<HTMLInputElement>('[data-name]').forEach(input => input.addEventListener('input', () => { names[Number(input.dataset.name)] = input.value; }));
     document.querySelector('#start')!.addEventListener('click', () => { game = createGame(names.slice(0, playerCount), selectedBoardSide()); render(); });
   } else {
-    document.querySelector('#roll')?.addEventListener('click', () => { game = roll(game!, [randomDie(), randomDie()]); render(); });
+    document.querySelector('#roll')?.addEventListener('click', () => { void throwDice(); });
     document.querySelector('#buy')?.addEventListener('click', () => { game = buy(game!); render(); });
-    document.querySelector('#next')?.addEventListener('click', () => { const again = game!.extraRoll && game!.phase === 'end'; game = endTurn(game!); if (again) game = roll(game, [randomDie(), randomDie()]); render(); });
+    document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; const again = game!.extraRoll && game!.phase === 'end'; game = endTurn(game!); if (again) void throwDice(); else render(); });
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
   }
 }
@@ -59,6 +60,38 @@ function randomDie(): number {
   do { crypto.getRandomValues(data); } while (data[0] >= 4294967292);
   return data[0] % 6 + 1;
 }
+async function throwDice() {
+  if (moving || !game || game.phase !== 'roll') return;
+  const before = game;
+  const result = roll(before, [randomDie(), randomDie()]);
+  if (!result.movement.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    game = result;
+    render();
+    return;
+  }
+  moving = true;
+  game = structuredClone(before);
+  game.dice = result.dice;
+  game.extraRoll = false;
+  render();
+  root.querySelectorAll<HTMLButtonElement>('button').forEach(button => { button.disabled = true; });
+  const primary = root.querySelector<HTMLButtonElement>('[data-primary-action]');
+  if (primary) primary.textContent = '이동 중…';
+  try {
+    for (const position of result.movement) {
+      await new Promise(resolve => window.setTimeout(resolve, 180));
+      game.players[before.current].position = position;
+      const scroller = root.querySelector<HTMLDivElement>('.board-scroll')!;
+      scroller.innerHTML = board(game);
+      const active = scroller.querySelector<HTMLElement>('.tile.active')!;
+      scroller.scrollLeft = active.offsetLeft - (scroller.clientWidth - active.clientWidth) / 2;
+    }
+  } finally {
+    game = result;
+    moving = false;
+    render();
+  }
+}
 function lobby() {
   return `<section class="panel"><span class="eyebrow">READY, SET, TRAVEL</span><h2>여행을 준비해요</h2><p class="muted">함께 떠날 가족의 이름을 입력해주세요.</p><label class="field-label">함께할 여행자</label><div class="count-options">${[2,3,4].map(n => `<button data-count="${n}" class="${n === playerCount ? 'selected' : ''}" aria-pressed="${n === playerCount}">${n}명</button>`).join('')}</div><div class="name-list">${names.slice(0, playerCount).map((name, i) => `<label class="name-row"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><input aria-label="${i + 1}번 여행자 이름" data-name="${i}" maxlength="12" value="${escape(name)}" autocomplete="off" /><span class="muted">✎</span></label>`).join('')}</div><div class="ticket"><span>여행 준비금</span><strong>1,500 <small>만 원 / 인</small></strong></div><button class="primary" id="start">여행 시작하기 <span>→</span></button><p class="panel-note">설치 없이, 한 기기에서 번갈아 즐겨요.</p></section><div class="tip"><span>♡</span><div><strong>오늘은 함께 앉아볼까요?</strong><p>차례가 끝나면 다음 가족에게 기기를 건네주세요.</p></div></div>`;
 }
@@ -66,7 +99,7 @@ function playPanel(state: Game) {
   const current = state.players[state.current];
   const tile = getBoardTiles(state.boardSide)[current.position];
   const winner = state.players.find(p => !p.bankrupt)!;
-  return `<section class="panel play-panel"><div class="turn-heading"><span class="eyebrow">TURN ${state.turns.toString().padStart(2, '0')}</span><h2>${state.phase === 'finished' ? `${escape(winner.name)} 승리!` : `${escape(current.name)}의 차례`}</h2><p class="muted" role="status">${state.phase === 'roll' ? '기기를 받았다면 주사위를 굴려주세요.' : state.phase === 'finished' ? '함께한 여행, 즐거우셨나요?' : `${tile.name}에 도착했어요.`}</p></div><div class="players">${state.players.map((p, i) => `<div class="player-row ${state.current === i ? 'current' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}</strong><small>${p.bankrupt ? '여행 종료' : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b>${money(p.money)}<small> 만</small></b></div>`).join('')}</div><p class="mobile-feedback" role="status">${escape(state.log[0])}</p><div class="turn-actions ${state.phase === 'purchase' ? 'can-buy' : ''}"><div class="action-details"><div class="mobile-turn-label">${escape(current.name)}${state.phase === 'finished' ? ' · 여행 종료' : '의 차례'}</div>${state.phase === 'purchase' ? `<span>${tile.name}<br />통행료 ${tile.rent}만 원</span><strong>${tile.price}<small>만 원</small></strong>` : `<span>${state.phase === 'roll' ? '다음 도시로 떠날 준비가 됐나요?' : state.phase === 'finished' ? '다음 여행도 함께해요.' : '이번 차례를 마쳤어요.'}</span>`}</div>${state.phase === 'purchase' ? '<button class="primary" id="buy" data-primary-action aria-keyshortcuts="Space">도시 구매하기</button>' : state.phase === 'roll' ? '<button class="primary" id="roll" data-primary-action aria-keyshortcuts="Space">주사위 굴리기 <span>⚄</span></button>' : state.phase === 'end' ? `<button class="primary" id="next" data-primary-action aria-keyshortcuts="Space">${state.extraRoll ? '더블! 한 번 더 던지기 ↻' : '다음 여행자에게 기기 전달 →'}</button>` : '<button class="primary" disabled>여행 완료</button>'}<div class="secondary-slot">${state.phase === 'purchase' ? '<button class="secondary" id="next">구매하지 않고 계속하기</button>' : ''}</div><p class="keyboard-hint">스페이스 키로 빨간 버튼 실행</p></div><button class="text-button" id="restart">${state.phase === 'finished' ? '새 여행 시작하기' : '여행 다시 준비하기'}</button></section><section class="history"><details id="travel-history" ${historyExpanded || window.innerWidth >= WIDE_BOARD_MIN_WIDTH ? 'open' : ''}><summary>여행 기록 보기</summary><ol aria-live="polite" aria-relevant="additions">${state.log.slice(0, 5).map((line, i) => `<li${i === 0 ? ' class="latest"' : ''}>${escape(line)}</li>`).join('')}</ol></details></section>`;
+  return `<section class="panel play-panel"><div class="turn-heading"><span class="eyebrow">TURN ${state.turns.toString().padStart(2, '0')}</span><h2>${state.phase === 'finished' ? `${escape(winner.name)} 승리!` : `${escape(current.name)}의 차례`}</h2><p class="muted" role="status">${state.phase === 'roll' ? '기기를 받았다면 주사위를 굴려주세요.' : state.phase === 'finished' ? '함께한 여행, 즐거우셨나요?' : `${tile.name}에 도착했어요.`}</p></div><div class="players">${state.players.map((p, i) => `<div class="player-row ${state.current === i ? 'current' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}</strong><small>${p.bankrupt ? '여행 종료' : p.islandTurns ? `무인도 · 남은 시도 ${p.islandTurns}회` : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b>${money(p.money)}<small> 만</small></b></div>`).join('')}</div><p class="mobile-feedback" role="status">${escape(state.log[0])}</p><div class="turn-actions ${state.phase === 'purchase' ? 'can-buy' : ''}"><div class="action-details"><div class="mobile-turn-label">${escape(current.name)}${state.phase === 'finished' ? ' · 여행 종료' : '의 차례'}</div>${state.phase === 'purchase' ? `<span>${tile.name}<br />통행료 ${tile.rent}만 원</span><strong>${tile.price}<small>만 원</small></strong>` : `<span>${state.phase === 'roll' ? '다음 도시로 떠날 준비가 됐나요?' : state.phase === 'finished' ? '다음 여행도 함께해요.' : '이번 차례를 마쳤어요.'}</span>`}</div>${state.phase === 'purchase' ? '<button class="primary" id="buy" data-primary-action aria-keyshortcuts="Space">도시 구매하기</button>' : state.phase === 'roll' ? '<button class="primary" id="roll" data-primary-action aria-keyshortcuts="Space">주사위 굴리기 <span>⚄</span></button>' : state.phase === 'end' ? `<button class="primary" id="next" data-primary-action aria-keyshortcuts="Space">${state.extraRoll ? '더블! 한 번 더 던지기 ↻' : '다음 여행자에게 기기 전달 →'}</button>` : '<button class="primary" disabled>여행 완료</button>'}<div class="secondary-slot">${state.phase === 'purchase' ? '<button class="secondary" id="next">구매하지 않고 계속하기</button>' : ''}</div><p class="keyboard-hint">스페이스 키로 빨간 버튼 실행</p></div><button class="text-button" id="restart">${state.phase === 'finished' ? '새 여행 시작하기' : '여행 다시 준비하기'}</button></section><section class="history"><details id="travel-history" ${historyExpanded || window.innerWidth >= WIDE_BOARD_MIN_WIDTH ? 'open' : ''}><summary>여행 기록 보기</summary><ol aria-live="polite" aria-relevant="additions">${state.log.slice(0, 5).map((line, i) => `<li${i === 0 ? ' class="latest"' : ''}>${escape(line)}</li>`).join('')}</ol></details></section>`;
 }
 // Register once: render() replaces the controls after every action.
 let spaceHeld = false;

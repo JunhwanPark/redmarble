@@ -51,6 +51,7 @@
 .compact .double-label { font-size: 10px; }
 
 .mobile-turn-label, .mobile-feedback { display: none; }
+button:disabled { cursor: default; opacity: .65; }
 .history summary { cursor: pointer; font-size: 12px; font-weight: 700; padding: 10px 0; }
 @media (max-width: 767px) {
   .playing header { padding: 4px 12px; min-height: 48px; }
@@ -67,7 +68,8 @@
   .playing .player-row strong { font-size: 11px; }
   .playing .player-row > b { font-size: 12px; }
   .playing .player-row small { font-size: 9px; }
-  .playing .mobile-feedback { display: block; margin: 6px 2px 0; min-height: 32px; font-size: 11px; line-height: 1.5; color: #45644c; }
+  .playing .mobile-feedback { display: block; margin: 6px 2px 0; min-height: 32px; font-size: 11px; line-height: 1.5; color: #45644c; text-align: center; }
+  .playing .history { text-align: center; }
   .playing .turn-actions {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
     padding: 6px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));

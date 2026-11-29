@@ -23,6 +23,52 @@ test('작은 판은 기존 도시 12개와 코너 4개로 연결한다', () => {
 });
 
 for (const side of [5, 10]) {
+  test(`${side}칸 판에서 무인도는 도착 후 3회 실패하면 다음 차례에 출발한다`, () => {
+    let game = createGame(['가','나'], side);
+    game.players[0].position = side - 4;
+    game = roll(game, [1,2]);
+    assert.equal(game.players[0].position, side - 1);
+    assert.equal(game.players[0].islandTurns, 3);
+    assert.equal(game.extraRoll, false);
+    for (let remaining = 2; remaining >= 0; remaining--) {
+      game.phase = 'roll'; // 다음 자기 차례
+      const before = game;
+      game = roll(game, [1,2]);
+      assert.equal(game.players[0].position, side - 1);
+      assert.equal(game.players[0].islandTurns, remaining);
+      assert.deepEqual(game.movement, []);
+      assert.equal(game.phase, 'end');
+      assert.equal(endTurn(game).current, 1);
+      assert.equal(before.players[0].islandTurns, remaining + 1);
+    }
+    game.phase = 'roll';
+    assert.equal(roll(game, [1,2]).players[0].position, side + 2);
+  });
+  test(`${side}칸 판에서 더블로 무인도 탈출하고 다시 도착하면 추가 굴리기를 취소한다`, () => {
+    const game = createGame(['가','나'], side);
+    game.players[0].position = side - 1;
+    game.players[0].islandTurns = 2;
+    const escaped = roll(game, [1,1]);
+    assert.equal(escaped.players[0].position, side + 1);
+    assert.equal(escaped.players[0].islandTurns, 0);
+    assert.equal(escaped.extraRoll, true);
+    assert.equal(endTurn(buy(escaped)).current, 0);
+    game.players[0].position = side - 3;
+    game.players[0].islandTurns = 0;
+    const landed = roll(game, [1,1]);
+    assert.equal(landed.players[0].islandTurns, 3);
+    assert.equal(landed.extraRoll, false);
+    assert.equal(endTurn(landed).current, 1);
+  });
+  test(`${side}칸 판의 이동 경로는 출발점에서 순환하며 매 칸을 포함한다`, () => {
+    const game = createGame(['가','나'], side);
+    const count = getBoardTiles(side).length;
+    game.players[0].position = count - 2;
+    const result = roll(game, [2,3]);
+    assert.deepEqual(result.movement, [count - 1, 0, 1, 2, 3]);
+    assert.equal(result.players[0].money, 1520);
+    assert.equal(game.players[0].position, count - 2);
+  });
   test(`${side}칸 판에서 실제 납부액만 적립하고 선물 수령 후 초기화한다`, () => {
     const game = createGame(['가','나','다'], side);
     assert.equal(game.travelFund, 0);
