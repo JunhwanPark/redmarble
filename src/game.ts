@@ -63,13 +63,14 @@ export const boardPositions = getBoardPositions(BOARD_SIDE);
 export type Player = { name: string; money: number; position: number; bankrupt: boolean };
 export type Game = {
   readonly boardSide: BoardSide;
+  extraRoll: boolean;
   players: Player[]; owners: Record<number, number>; current: number;
   phase: 'roll' | 'purchase' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = 10): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
   if (boardSide !== 5 && boardSide !== 10) throw new Error('지원하지 않는 보드 크기입니다.');
-  return { boardSide, players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
+  return { boardSide, extraRoll: false, players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[]): Game {
@@ -81,6 +82,7 @@ export function roll(game: Game, dice: number[]): Game {
   const player = next.players[next.current];
   const destination = player.position + dice[0] + dice[1];
   next.dice = dice;
+  next.extraRoll = dice[0] === dice[1];
   if (destination >= tiles.length) { player.money += 20; addLog(next, `${player.name}, 출발점을 지나 여행 지원금 20만 원!`); }
   player.position = destination % tiles.length;
   const tile = tiles[player.position];
@@ -96,11 +98,13 @@ export function roll(game: Game, dice: number[]): Game {
   } else if (player.position === cornerInterval * 2) { player.money += 150; addLog(next, '여행 선물로 150만 원을 받았어요!'); }
   else if (player.position === cornerInterval * 3) { const payment = Math.min(player.money, 100); player.money -= payment; addLog(next, `여행 기금 ${payment}만 원을 냈어요.`); }
   if (player.money === 0) {
+    next.extraRoll = false;
     player.bankrupt = true;
     for (const [position, id] of Object.entries(next.owners)) if (id === next.current) delete next.owners[Number(position)];
     addLog(next, `${player.name}의 여행이 끝났어요. 소유 도시는 다시 구매할 수 있어요.`);
     if (next.players.filter(p => !p.bankrupt).length === 1) next.phase = 'finished';
   }
+  if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
   return next;
 }
 export function buy(game: Game): Game {
@@ -118,7 +122,10 @@ export function buy(game: Game): Game {
 export function endTurn(game: Game): Game {
   if (game.phase !== 'end' && game.phase !== 'purchase') return game;
   const next = structuredClone(game);
-  do { next.current = (next.current + 1) % next.players.length; } while (next.players[next.current].bankrupt);
+  if (!next.extraRoll || next.players[next.current].bankrupt) {
+    do { next.current = (next.current + 1) % next.players.length; } while (next.players[next.current].bankrupt);
+  }
+  next.extraRoll = false;
   next.phase = 'roll'; next.turns += 1;
   return next;
 }

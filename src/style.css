@@ -31,3 +31,20 @@
 .secondary-slot .secondary { margin: 0; }
 .keyboard-hint { margin: 8px 0 0; text-align: center; font-size: 10px; color: #8b9385; }
 @media (hover: none) and (pointer: coarse) { .keyboard-hint { visibility: hidden; } }
+
+.dice-result { margin-top: 12px; }
+.dice-result .dice { align-items: center; justify-content: center; margin: 0; gap: 10px; }
+.dice .die { width: 72px; height: 102px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fffdf7; border: 1px solid #dedfd3; border-radius: 12px; box-shadow: 0 4px 0 #d8d8ca; color: var(--red); }
+.dice .die-face { background: none; box-shadow: none; width: auto; height: auto; font-size: 36px; line-height: 1; }
+.die strong { font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dice-plus { color: #849180; font-size: 20px; }
+.dice-total { margin-top: 12px; font-size: 14px; }
+.dice-total strong { font-size: 28px; margin: 0 5px; }
+.double-label { min-height: 20px; margin-top: 4px; color: var(--red); font-size: 12px; font-weight: 700; }
+.compact .board-center .globe, .compact .board-center h2, .compact .board-center p { display: none; }
+.compact .dice .die { width: 50px; height: 64px; }
+.compact .dice .die-face { font-size: 23px; }
+.compact .die strong { font-size: 28px; }
+.compact .dice-total { margin-top: 7px; font-size: 11px; }
+.compact .dice-total strong { font-size: 22px; }
+.compact .double-label { font-size: 10px; }

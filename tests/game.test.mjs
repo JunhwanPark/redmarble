@@ -72,15 +72,15 @@ test('인원 제한과 초기 자금', () => {
 });
 test('구매, 통행료와 상태 불변성', () => {
   const initial = createGame(['가','나']);
-  const arrived = roll(initial, [1,1]);
+  const arrived = roll(initial, [1,2]);
   assert.equal(arrived.phase, 'purchase');
   const purchased = buy(arrived);
-  assert.equal(purchased.owners[2], 0);
-  assert.equal(purchased.players[0].money, 1360);
+  assert.equal(purchased.owners[3], 0);
+  assert.equal(purchased.players[0].money, 1320);
   assert.equal(initial.players[0].position, 0);
-  const paid = roll(endTurn(purchased), [1,1]);
-  assert.equal(paid.players[0].money, 1400);
-  assert.equal(paid.players[1].money, 1460);
+  const paid = roll(endTurn(purchased), [1,2]);
+  assert.equal(paid.players[0].money, 1370);
+  assert.equal(paid.players[1].money, 1450);
 });
 test('출발점 통과, 선물, 기금', () => {
   const game = createGame(['가','나']);
@@ -107,7 +107,7 @@ test('중복 입력, 잘못된 주사위와 구매 건너뛰기', () => {
   assert.throws(() => roll(game, [0,7]));
   const arrived = roll(game, [1,1]);
   assert.equal(roll(arrived, [2,2]), arrived);
-  assert.equal(endTurn(arrived).current, 1);
+  assert.equal(endTurn(arrived).current, 0);
   assert.equal(buy(game), game);
   game.players[0].money = 100;
   assert.equal(roll(game, [1,1]).phase, 'end');
@@ -129,4 +129,36 @@ test('탈락자 차례를 건너뛴다', () => {
   game.players[1].bankrupt = true;
   game.phase = 'end';
   assert.equal(endTurn(game).current, 2);
+});
+
+for (const side of [5, 10]) {
+  test(`${side}칸 판에서 더블 구매와 건너뛰기 후 같은 플레이어가 추가로 던진다`, () => {
+    const arrived = roll(createGame(['가','나'], side), [1,1]);
+    assert.equal(arrived.extraRoll, true);
+    assert.equal(arrived.phase, 'purchase');
+    assert.equal(roll(arrived, [2,3]), arrived);
+    for (const resolved of [arrived, buy(arrived)]) {
+      const ready = endTurn(resolved);
+      assert.equal(ready.current, 0);
+      assert.equal(ready.extraRoll, false);
+      assert.equal(ready.phase, 'roll');
+      const ordinary = roll(ready, [1,2]);
+      assert.equal(ordinary.extraRoll, false);
+      assert.equal(endTurn(ordinary).current, 1);
+    }
+  });
+}
+
+test('연속 더블은 계속 추가 기회를 주고 탈락 시에는 기회를 취소한다', () => {
+  let game = createGame(['가','나','다']);
+  for (let i = 0; i < 3; i++) {
+    game = endTurn(roll(game, [1,1]));
+    assert.equal(game.current, 0);
+  }
+  game.players[0].position = 0;
+  game.players[0].money = 10;
+  game.owners[2] = 1;
+  const eliminated = roll(game, [1,1]);
+  assert.equal(eliminated.extraRoll, false);
+  assert.equal(endTurn(eliminated).current, 1);
 });
