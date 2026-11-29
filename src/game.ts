@@ -1,5 +1,5 @@
 import { pickCities } from './cities.ts';
-export type Tile = { name: string; icon: string; price: number; rent: number; group: string; country?: string };
+export type Tile = { name: string; icon: string; price: number; rent: number; group: string; country?: string; landmark?: string };
 export const BOARD_SIDE = 10;
 export const CORNER_INTERVAL = BOARD_SIDE - 1;
 export type BoardSide = 5 | 6 | 10;
@@ -167,7 +167,7 @@ export function buy(game: Game, withLandmark = false): Game {
   next.owners[player.position] = next.current;
   if (withLandmark) next.landmarks[player.position] = true;
   next.phase = 'end';
-  addLog(next, `${player.name}, ${tile.name}${withLandmark ? ' 도시와 랜드마크' : ''}를 ${cost}만 원에 구매했어요.`);
+  addLog(next, `${player.name}, ${tile.name}${withLandmark ? ` 도시와 ${tile.landmark}` : ''}를 ${cost}만 원에 구매했어요.`);
   return next;
 }
 export function buildLandmark(game: Game): Game {
@@ -180,7 +180,7 @@ export function buildLandmark(game: Game): Game {
   next.players[next.current].money -= cost;
   next.landmarks[player.position] = true;
   next.phase = 'end';
-  addLog(next, `${player.name}, ${tile.name}에 랜드마크를 ${cost}만 원에 세웠어요. 통행료 ${cityRent(next, player.position)}만 원!`);
+  addLog(next, `${player.name}, ${tile.name}에 ${tile.landmark} 명소를 ${cost}만 원에 세웠어요. 통행료 ${cityRent(next, player.position)}만 원!`);
   return next;
 }
 export function endTurn(game: Game): Game {

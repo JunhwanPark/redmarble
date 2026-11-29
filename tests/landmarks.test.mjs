@@ -18,6 +18,7 @@ for (const side of [6, 10]) {
     assert.equal(purchased.players[0].money, 3000 - tile.price - landmarkPrice(tile));
     assert.equal(purchased.owners[3], 0);
     assert.equal(purchased.landmarks[3], true);
+    assert.ok(purchased.log[0].includes(tile.landmark));
     assert.equal(cityRent(purchased, 3), tile.rent * 3);
     assert.equal(arrived.landmarks[3], undefined);
     const paid = roll(endTurn(purchased), [1,2]);
@@ -39,6 +40,7 @@ for (const side of [6, 10]) {
     const built = buildLandmark(arrived);
     assert.equal(built.players[0].money, owned.players[0].money - landmarkPrice(owned.boardTiles[3]));
     assert.equal(built.landmarks[3], true);
+    assert.ok(built.log[0].includes(built.boardTiles[3].landmark));
     assert.equal(built.phase, 'end');
     assert.equal(buildLandmark(built), built);
     const again = endTurn(built);

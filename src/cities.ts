@@ -1,4 +1,5 @@
-export type City = { name: string; icon: string; country: string };
+import { cityLandmarks } from './landmarks.ts';
+export type City = { name: string; icon: string; country: string; landmark: string };
 
 // Each city is unique; cities from different countries are sampled first.
 const destinations: [string, string, string[]][] = [
@@ -74,7 +75,7 @@ const destinations: [string, string, string[]][] = [
   ['사모아', '🇼🇸', ['아피아']],
 ];
 
-export const cityPool: City[] = destinations.flatMap(([country, icon, names]) => names.map(name => ({ name, icon, country })));
+export const cityPool: City[] = destinations.flatMap(([country, icon, names]) => names.map(name => ({ name, icon, country, landmark: cityLandmarks[name] })));
 
 function shuffled<T>(values: T[], random: () => number): T[] {
   const result = [...values];

@@ -15,6 +15,9 @@ test('도시 후보에 중복 이름이 없고 나라와 국기를 제공한다'
   assert.ok(new Set(cityPool.map(city => city.country)).size >= 60);
   assert.equal(new Set(cityPool.map(city => city.name)).size, cityPool.length);
   assert.ok(cityPool.every(city => city.country && city.icon));
+  assert.ok(cityPool.every(city => typeof city.landmark === 'string' && city.landmark.trim().length > 0), '모든 도시에 실명 명소가 필요하다');
+  assert.equal(cityPool.find(city => city.name === '파리').landmark, '에펠탑');
+  assert.equal(cityPool.find(city => city.name === '서울').landmark, 'N서울타워');
   assert.throws(() => pickCities(cityPool.length + 1));
   assert.equal(new Set(pickCities(cityPool.length, seeded(3)).map(city => city.name)).size, cityPool.length);
 });
