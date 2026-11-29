@@ -1,6 +1,7 @@
+import { createGame } from './fixtures.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, roll, buy, endTurn, buildLandmark, landmarkPrice, cityRent, STARTING_MONEY } from '../src/game.ts';
+import { roll, buy, endTurn, buildLandmark, landmarkPrice, cityRent, STARTING_MONEY } from '../src/game.ts';
 
 test('시작 자금은 3000만 원이며 도시 가격에 따라 랜드마크 가격이 달라진다', () => {
   const game = createGame(['가', '나']);

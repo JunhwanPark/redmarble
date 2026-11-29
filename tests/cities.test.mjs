@@ -28,11 +28,12 @@ for (const side of [5, 6, 10]) {
     for (let seed = 1; seed <= 100; seed++) {
       const game = createGame(['가', '나'], side, seeded(seed));
       const cities = game.boardTiles.filter(tile => tile.price > 0);
-      assert.equal(cities.length, (side - 2) * 4);
+      assert.equal(cities.length, (side - 3) * 4);
       assert.equal(new Set(cities.map(city => city.name)).size, cities.length);
       assert.equal(new Set(cities.map(city => city.country)).size, cities.length);
       const template = getBoardTiles(side);
       game.boardTiles.forEach((tile, i) => {
+        if (tile.group === 'event') return;
         assert.equal(tile.price, template[i].price);
         assert.equal(tile.rent, template[i].rent);
         assert.equal(tile.group, template[i].group);
@@ -46,13 +47,15 @@ for (const side of [5, 6, 10]) {
   test(`${side}칸 판의 도시와 가격은 이동·구매·차례 변경 중 유지된다`, () => {
     const initial = createGame(['가', '나'], side, seeded(10));
     const snapshot = structuredClone(initial.boardTiles);
-    const moved = roll(initial, [1,2]);
+    const position = initial.boardTiles.findIndex((tile, i) => i >= 2 && i <= 12 && tile.price);
+    const dice = position <= 7 ? [1, position - 1] : [6, position - 6];
+    const moved = roll(initial, dice);
     const purchased = buy(moved);
     const next = endTurn(purchased);
     assert.deepEqual(next.boardTiles, snapshot);
     assert.deepEqual(initial.boardTiles, snapshot);
-    assert.ok(purchased.log[0].includes(snapshot[3].name));
-    assert.equal(purchased.owners[3], 0);
+    assert.ok(purchased.log[0].includes(snapshot[position].name));
+    assert.equal(purchased.owners[position], 0);
     const another = createGame(['가', '나'], side, seeded(20));
     assert.notDeepEqual(another.boardTiles, snapshot);
   });

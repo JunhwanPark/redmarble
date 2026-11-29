@@ -1,6 +1,7 @@
+import { createGame } from './fixtures.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, roll, buy, endTurn, tiles, boardPositions, BOARD_SIDE, CORNER_INTERVAL, boardSideForWidth, getBoardTiles, getBoardPositions } from '../src/game.ts';
+import { roll, buy, endTurn, tiles, boardPositions, BOARD_SIDE, CORNER_INTERVAL, boardSideForWidth, getBoardTiles, getBoardPositions } from '../src/game.ts';
 
 test('화면 너비 768px 경계에서 작은 판과 큰 판을 선택한다', () => {
   assert.equal(boardSideForWidth(390), 6);

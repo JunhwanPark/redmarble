@@ -114,6 +114,11 @@
 .purchase-choice strong { font-size: 15px; }
 .purchase-choice span { font-size: 12px; line-height: 1.6; }
 .purchase-choice:hover:not(:disabled) { border-color: #288b79; background: #eef5ed; }
+.tile.event { background: #f0eafa; border-color: #b9a0d4; }
+.event-card { text-align: center; }
+.event-icon { font-size: 56px; }
+.event-card h2 { font-size: 26px; overflow-wrap: anywhere; }
+.event-card > p { line-height: 1.9; }
 .destination-photo { margin: 12px 0; padding: 12px; background: #f2f2e7; border-radius: 10px; overflow: hidden; }
 .destination-photo img { display: block; width: 100%; height: 220px; max-height: 32dvh; object-fit: contain; object-position: center; border-radius: 6px; }
 .destination-photo figcaption { padding: 8px 0 0; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }

@@ -1,4 +1,6 @@
 import { pickCities } from './cities.ts';
+import { shuffledEvents } from './events.ts';
+import type { EventCard } from './events.ts';
 export type Tile = { name: string; icon: string; price: number; rent: number; group: string; country?: string; landmark?: string };
 export const BOARD_SIDE = 10;
 export const CORNER_INTERVAL = BOARD_SIDE - 1;
@@ -74,11 +76,14 @@ export type Game = {
   readonly boardSide: BoardSide;
   readonly boardTiles: Tile[];
   landmarks: Record<number, boolean>;
+  eventDeck: EventCard[];
+  usedEvents: string[];
+  activeEvent: EventCard | null;
   extraRoll: boolean;
   travelFund: number;
   movement: number[];
   players: Player[]; owners: Record<number, number>; current: number;
-  phase: 'roll' | 'purchase' | 'upgrade' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
+  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = 10, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
@@ -87,10 +92,15 @@ export function createGame(names: string[], boardSide: BoardSide = 10, random: (
   const cities = pickCities(template.filter(tile => tile.price > 0).length, random);
   let cityIndex = 0;
   const boardTiles = template.map(tile => tile.price ? { ...tile, ...cities[cityIndex++] } : { ...tile });
-  return { boardSide, boardTiles, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: STARTING_MONEY, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 3,000만 원으로 여행을 시작해요.'], turns: 1 };
+  for (let edge = 0; edge < 4; edge++) {
+    const position = edge * (boardSide - 1) + 1 + Math.floor(random() * (boardSide - 2));
+    boardTiles[position] = { name: '이벤트', icon: '🃏', price: 0, rent: 0, group: 'event' };
+  }
+  const eventDeck = shuffledEvents(random);
+  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: STARTING_MONEY, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 3,000만 원으로 여행을 시작해요.'], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
-export function roll(game: Game, dice: number[]): Game {
+export function roll(game: Game, dice: number[], random: () => number = Math.random): Game {
   if (game.phase !== 'roll') return game;
   if (dice.length !== 2 || dice.some(d => !Number.isInteger(d) || d < 1 || d > 6)) throw new Error('올바르지 않은 주사위입니다.');
   const next = structuredClone(game);
@@ -118,6 +128,17 @@ export function roll(game: Game, dice: number[]): Game {
   addLog(next, `${player.name}, ${dice.join(' + ')} → ${tile.name} 도착`);
   next.phase = 'end';
   const owner = next.owners[player.position];
+  if (tile.group === 'event') {
+    if (next.eventDeck.length === 0) {
+      next.eventDeck = shuffledEvents(random);
+      next.usedEvents = [];
+      addLog(next, '이벤트 카드 30장을 다시 섞었어요. 새로운 한 묶음을 시작합니다!');
+    }
+    next.activeEvent = next.eventDeck.shift() ?? null;
+    if (next.activeEvent) next.usedEvents.push(next.activeEvent.id);
+    next.phase = 'event';
+    return next;
+  }
   if (tile.price && owner === undefined && player.money >= tile.price) next.phase = 'purchase';
   else if (tile.price && owner === next.current && !next.landmarks[player.position] && player.money >= landmarkPrice(tile)) next.phase = 'upgrade';
   else if (owner !== undefined && owner !== next.current) {
@@ -140,22 +161,76 @@ export function roll(game: Game, dice: number[]): Game {
     next.travelFund += payment;
     addLog(next, `여행 기금 ${payment}만 원을 냈어요. 누적 ${next.travelFund}만 원!`);
   }
+  resolveBankruptcy(next);
+  if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
+  return next;
+}
+function resolveBankruptcy(game: Game) {
+  const player = game.players[game.current];
   if (player.money === 0) {
-    next.extraRoll = false;
+    game.extraRoll = false;
     player.bankrupt = true;
-    if (next.players.filter(p => !p.bankrupt).length === 1) {
-      next.phase = 'finished';
-      addLog(next, `${player.name}의 여행이 끝났어요. 최종 도시와 명소는 리뷰를 위해 남겨둡니다.`);
-      addLog(next, `🏆 ${next.players.find(p => !p.bankrupt)!.name} 우승! 축하합니다!`);
+    if (game.players.filter(p => !p.bankrupt).length === 1) {
+      game.phase = 'finished';
+      addLog(game, `${player.name}의 여행이 끝났어요. 최종 도시와 명소는 리뷰를 위해 남겨둡니다.`);
+      addLog(game, `🏆 ${game.players.find(p => !p.bankrupt)!.name} 우승! 축하합니다!`);
     } else {
-      for (const [position, id] of Object.entries(next.owners)) if (id === next.current) {
-        delete next.owners[Number(position)];
-        delete next.landmarks[Number(position)];
+      for (const [position, id] of Object.entries(game.owners)) if (id === game.current) {
+        delete game.owners[Number(position)];
+        delete game.landmarks[Number(position)];
       }
-      addLog(next, `${player.name}의 여행이 끝났어요. 소유 도시는 다시 구매할 수 있어요.`);
+      addLog(game, `${player.name}의 여행이 끝났어요. 소유 도시는 다시 구매할 수 있어요.`);
     }
   }
-  if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
+}
+export function resolveEvent(game: Game): Game {
+  if (game.phase !== 'event') return game;
+  const next = structuredClone(game);
+  const player = next.players[next.current];
+  const card = next.activeEvent;
+  next.activeEvent = null;
+  next.phase = 'end';
+  if (!card) {
+    addLog(next, '이번 이벤트에는 적용할 카드가 없어요.');
+  } else {
+    addLog(next, `🃏 ${player.name} · ${card.title}`);
+    const effect = card.effect;
+    const owned = Object.keys(next.owners).map(Number).filter(position => next.owners[position] === next.current);
+    const pay = (amount: number) => {
+      const payment = Math.min(player.money, amount);
+      player.money -= payment;
+      return payment;
+    };
+    if (effect.type === 'money') {
+      if (effect.amount > 0) { player.money += effect.amount; addLog(next, `은행에서 ${effect.amount}만 원을 받았어요.`); }
+      else addLog(next, `은행에 ${pay(-effect.amount)}만 원을 냈어요.`);
+    } else if (effect.type === 'maintenance') {
+      const count = owned.filter(position => effect.per === 'city' || next.landmarks[position]).length;
+      addLog(next, `${count}곳의 비용으로 은행에 ${pay(count * effect.amount)}만 원을 냈어요.`);
+    } else if (effect.type === 'sellHighest') {
+      const position = owned.sort((a, b) => next.boardTiles[b].price - next.boardTiles[a].price || a - b)[0];
+      if (position === undefined) addLog(next, '소유 도시가 없어 재판매 없이 통과해요.');
+      else {
+        const tile = next.boardTiles[position];
+        const refund = Math.floor(tile.price / 2);
+        player.money += refund;
+        delete next.owners[position]; delete next.landmarks[position];
+        addLog(next, `${tile.name}을 은행에 ${refund}만 원으로 반액 재판매했어요. 명소도 반납합니다.`);
+      }
+    } else if (effect.type === 'freeUpgrade') {
+      const position = owned.filter(p => !next.landmarks[p]).sort((a,b) => next.boardTiles[a].price - next.boardTiles[b].price || a-b)[0];
+      if (position === undefined) addLog(next, '추가할 명소가 없어 무료 공사는 다음 기회에!');
+      else { next.landmarks[position] = true; addLog(next, `${next.boardTiles[position].name}에 ${next.boardTiles[position].landmark} 무료 건설!`); }
+    } else if (effect.type === 'fundDonation') {
+      const payment = pay(50); next.travelFund += payment;
+      addLog(next, `공동 기금에 ${payment}만 원 적립! 누적 ${next.travelFund}만 원이에요.`);
+    } else if (effect.type === 'fundGift') {
+      player.money += next.travelFund;
+      addLog(next, `공동 기금 ${next.travelFund}만 원을 받았어요.`);
+      next.travelFund = 0;
+    }
+  }
+  resolveBankruptcy(next);
   return next;
 }
 export function buy(game: Game, withLandmark = false): Game {
