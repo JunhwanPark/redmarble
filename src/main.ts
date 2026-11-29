@@ -19,7 +19,7 @@ const colors = ['#d94e3d', '#288b79', '#c08b29', '#647cc0'];
 const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 const money = (value: number) => value.toLocaleString('ko-KR');
 function header() {
-  return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark">⚄</span> redmarble<span class="brand-dot">.</span></a><button class="quiet" id="rules">게임 방법 <span>↗</span></button></header>`;
+  return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark" aria-hidden="true">🎲</span> redmarble<span class="brand-dot">.</span></a><button class="quiet" id="rules">게임 방법 <span>↗</span></button></header>`;
 }
 function diceDisplay(state: Game | null) {
   const dice = state?.dice ?? [1, 1];
@@ -220,7 +220,7 @@ function playPanel(state: Game) {
     : state.phase === 'upgrade'
     ? `<button class="primary" id="build-landmark" data-primary-action aria-keyshortcuts="Space">🏛️ ${escape(tile.landmark ?? tile.name)} 짓기</button>`
     : state.phase === 'roll'
-    ? '<button class="primary" id="roll" data-primary-action aria-keyshortcuts="Space">주사위 굴리기 <span>⚄</span></button>'
+    ? '<button class="primary" id="roll" data-primary-action aria-keyshortcuts="Space">주사위 굴리기 <span aria-hidden="true">🎲</span></button>'
     : state.phase === 'end'
     ? `<button class="primary" id="next" data-primary-action aria-keyshortcuts="Space">${state.extraRoll ? '도착 처리 완료 · 추가 주사위 준비 →' : '다음 여행자에게 기기 전달 →'}</button>`
     : '<button class="primary" data-new-game>새 여행 시작하기</button>';
