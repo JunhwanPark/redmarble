@@ -8,6 +8,7 @@ export type BoardSide = 5 | 6 | 10;
 export const WIDE_BOARD_MIN_WIDTH = 768;
 export const TRAVEL_FUND_FEE = 100;
 export const STARTING_MONEY = 3000;
+export const START_BONUS = 100;
 export function landmarkPrice(tile: Tile): number {
   return Math.ceil(tile.price * 0.75 / 10) * 10;
 }
@@ -122,7 +123,7 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
     addLog(next, `${player.name}, 더블로 무인도 탈출!`);
   }
   next.movement = Array.from({ length: dice[0] + dice[1] }, (_, step) => (player.position + step + 1) % tiles.length);
-  if (destination >= tiles.length) { player.money += 20; addLog(next, `${player.name}, 출발점을 지나 여행 지원금 20만 원!`); }
+  if (destination >= tiles.length) { player.money += START_BONUS; addLog(next, `${player.name}, 출발점을 지나 여행 지원금 ${START_BONUS}만 원!`); }
   player.position = destination % tiles.length;
   const tile = tiles[player.position];
   addLog(next, `${player.name}, ${dice.join(' + ')} → ${tile.name} 도착`);

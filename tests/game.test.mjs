@@ -43,7 +43,7 @@ test('모바일 6칸 판은 도시 16개와 코너 4개를 연결하고 무인�
   crossing.players[0].position = 19;
   const next = roll(crossing, [1,2]);
   assert.equal(next.players[0].position, 2);
-  assert.equal(next.players[0].money, 3020);
+  assert.equal(next.players[0].money, 3100);
 });
 
 for (const side of [5, 10]) {
@@ -133,7 +133,7 @@ for (const side of [5, 10]) {
     game.players[0].position = count - 2;
     const result = roll(game, [2,3]);
     assert.deepEqual(result.movement, [count - 1, 0, 1, 2, 3]);
-    assert.equal(result.players[0].money, 3020);
+    assert.equal(result.players[0].money, 3100);
     assert.equal(game.players[0].position, count - 2);
   });
   test(`${side}칸 판에서 실제 납부액만 적립하고 선물 수령 후 초기화한다`, () => {
@@ -164,7 +164,7 @@ for (const side of [5, 10]) {
     game.players[0].position = getBoardTiles(side).length - 1;
     const passed = roll(game, [1,2]);
     assert.equal(passed.players[0].position, 2);
-    assert.equal(passed.players[0].money, 3020);
+    assert.equal(passed.players[0].money, 3100);
     game.players[0].position = (side - 1) * 2 - 2;
     assert.equal(roll(game, [1,1]).players[0].money, 3000);
     game.players[0].position = (side - 1) * 3 - 2;
@@ -208,23 +208,23 @@ test('인원 제한과 초기 자금', () => {
 });
 
 for (const side of [6, 10]) {
-  test(`${side}칸 판에서 출발점에 멈추거나 통과하면 20만 원을 한 번 지급한다`, () => {
+  test(`${side}칸 판에서 출발점에 멈추거나 통과하면 100만 원을 한 번 지급한다`, () => {
     const count = getBoardTiles(side).length;
     const game = createGame(['가','나'], side);
     game.players[0].position = count - 3;
     const landed = roll(game, [1,2]);
     assert.equal(landed.players[0].position, 0);
-    assert.equal(landed.players[0].money, 3020);
+    assert.equal(landed.players[0].money, 3100);
     const passed = roll(game, [2,3]);
     assert.equal(passed.players[0].position, 2);
-    assert.equal(passed.players[0].money, 3020);
+    assert.equal(passed.players[0].money, 3100);
     assert.equal(passed.log.filter(line => line.includes('여행 지원금')).length, 1);
     const notYet = roll(game, [1,1]);
     assert.equal(notYet.players[0].position, count - 1);
     assert.equal(notYet.players[0].money, 3000);
     const next = endTurn(landed);
     next.current = 0;
-    assert.equal(roll(next, [1,2]).players[0].money, 3020);
+    assert.equal(roll(next, [1,2]).players[0].money, 3100);
   });
 }
 test('구매, 통행료와 상태 불변성', () => {
@@ -243,7 +243,7 @@ test('출발점 통과, 선물, 기금', () => {
   const game = createGame(['가','나']);
   game.players[0].position = tiles.length - 1;
   const passed = roll(game, [1,2]);
-  assert.equal(passed.players[0].money, 3020);
+  assert.equal(passed.players[0].money, 3100);
   assert.equal(passed.players[0].position, 2);
   game.players[0].position = CORNER_INTERVAL * 2 - 8;
   assert.equal(roll(game, [4,4]).players[0].money, 3000);
