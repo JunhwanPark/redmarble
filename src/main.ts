@@ -53,9 +53,9 @@ function dismissDialog(dialog: HTMLDialogElement, afterClose: () => void = () =>
 function header() {
   return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark" aria-hidden="true">🎲</span> redmarble<span class="brand-dot">.</span></a><button class="quiet" id="rules">게임 방법 <span>↗</span></button></header>`;
 }
-function diceDisplay(state: Game | null) {
+function diceDisplay(state: Game | null, celebrateDouble = false) {
   const dice = state?.dice ?? [1, 1];
-  return `<div class="dice-result" role="status" aria-label="주사위 ${dice[0]}, ${dice[1]}, 합계 ${dice[0] + dice[1]}${state?.extraRoll ? ', 더블' : ''}"><div class="dice">${dice.map(value => `<div class="die"><span class="die-face" aria-hidden="true">${['⚀','⚁','⚂','⚃','⚄','⚅'][value - 1]}</span><strong>${value}</strong></div>`).join('<b class="dice-plus" aria-hidden="true">+</b>')}</div><div class="dice-total">합계 <strong>${dice[0] + dice[1]}</strong>칸</div><div class="double-label">${state?.extraRoll ? '더블! 한 번 더 던져요' : '주사위 두 개의 합만큼 이동'}</div></div>`;
+  return `<div class="dice-result ${celebrateDouble ? 'double-celebration' : ''}" role="status" aria-label="주사위 ${dice[0]}, ${dice[1]}, 합계 ${dice[0] + dice[1]}${state?.extraRoll ? ', 더블' : ''}">${celebrateDouble ? '<div class="double-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>' : ''}<div class="dice">${dice.map(value => `<div class="die"><span class="die-face" aria-hidden="true">${['⚀','⚁','⚂','⚃','⚄','⚅'][value - 1]}</span><strong>${value}</strong></div>`).join('<b class="dice-plus" aria-hidden="true">+</b>')}</div><div class="dice-total">합계 <strong>${dice[0] + dice[1]}</strong>칸</div><div class="double-label">${state?.extraRoll ? '더블! 한 번 더 던져요' : '주사위 두 개의 합만큼 이동'}</div></div>`;
 }
 function board(state: Game | null) {
   const side = state?.boardSide ?? selectedBoardSide();
@@ -329,8 +329,9 @@ async function throwDice() {
     }
     // Preview values are visual only; resolve the game with the final roll once.
     game.dice = result.dice;
-    display.outerHTML = diceDisplay({ ...game, extraRoll: result.extraRoll });
-    await new Promise(resolve => window.setTimeout(resolve, 280));
+    const isDouble = result.dice[0] === result.dice[1];
+    display.outerHTML = diceDisplay({ ...game, extraRoll: result.extraRoll }, isDouble);
+    await new Promise(resolve => window.setTimeout(resolve, isDouble ? 700 : 280));
     if (primary) primary.textContent = result.movement.length ? '이동 중…' : '결과 확인 중…';
     for (const position of result.movement) {
       await new Promise(resolve => window.setTimeout(resolve, 180));

@@ -52,6 +52,27 @@
 .compact .double-label { font-size: 10px; }
 .rolling .die { animation: dice-tumble 160ms ease-in-out infinite alternate; }
 .rolling .die:nth-child(3) { animation-delay: -80ms; }
+.dice-result { position: relative; }
+.double-celebration .die { animation: double-glow 650ms ease-out both; }
+.double-sparkles { position: absolute; inset: -12px -10px auto; height: 100px; pointer-events: none; }
+.double-sparkles i { position: absolute; color: #d69a22; font-size: 24px; font-style: normal; opacity: 0; animation: double-sparkle 650ms ease-out both; }
+.double-sparkles i:nth-child(1) { left: 0; top: 8px; --spark-x: -8px; --spark-y: -15px; }
+.double-sparkles i:nth-child(2) { left: 22%; top: -8px; --spark-x: -3px; --spark-y: -18px; }
+.double-sparkles i:nth-child(3) { right: 0; top: 12px; --spark-x: 8px; --spark-y: -12px; }
+.double-sparkles i:nth-child(4) { right: 20%; top: -10px; --spark-x: 4px; --spark-y: -20px; }
+@keyframes double-glow {
+  0%, 100% { box-shadow: 0 4px 0 #d8d8ca; }
+  35% { box-shadow: 0 4px 0 #d8d8ca, 0 0 18px 5px #edc45599; }
+}
+@keyframes double-sparkle {
+  0% { opacity: 0; transform: scale(.4); }
+  25% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .double-celebration .die, .double-sparkles i { animation: none; }
+  .double-sparkles { display: none; }
+}
 @keyframes dice-tumble {
   from { transform: translateY(-3px) rotate(-9deg); }
   to { transform: translateY(3px) rotate(9deg); }
