@@ -1,13 +1,15 @@
 import './style.css';
+import { loadDestinationPhoto } from './photos.ts';
 import { startCountdown } from './countdown.ts';
 import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, landmarkPrice, cityRent, buildLandmark } from './game.ts';
-import type { Game } from './game.ts';
+import type { Game, Tile } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
 let game: Game | null = null;
 let playerCount = 2;
 let historyExpanded = false;
 let moving = false;
+let photoRequest: AbortController | null = null;
 let cancelHandoff: (() => void) | null = null;
 const wideScreen = window.matchMedia(`(min-width: ${WIDE_BOARD_MIN_WIDTH}px)`);
 const selectedBoardSide = () => game?.boardSide ?? boardSideForWidth(window.innerWidth);
@@ -48,6 +50,8 @@ root.addEventListener('click', event => {
   dialog.showModal();
 });
 function render() {
+  photoRequest?.abort();
+  photoRequest = null;
   cancelHandoff?.();
   cancelHandoff = null;
   document.body.classList.toggle('playing', game !== null);
@@ -57,13 +61,15 @@ function render() {
     const tile = game.boardTiles[player.position];
     const landmark = landmarkPrice(tile);
     const total = tile.price + landmark;
-    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title">${tile.icon} ${escape(tile.name)} 구매</h2><p>보유 금액 ${money(player.money)}만 원</p><button class="purchase-choice" data-purchase="city"><strong>도시만 구매 · ${tile.price}만 원</strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" ${player.money < total ? 'disabled' : ''}><strong>도시 + 🏛️ ${escape(tile.landmark ?? tile.name)} · ${total}만 원</strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase">취소</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title">${tile.icon} ${escape(tile.name)} 구매</h2><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure><button class="purchase-choice" data-purchase="city"><strong>도시만 구매 · ${tile.price}만 원</strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" ${player.money < total ? 'disabled' : ''}><strong>도시 + ${escape(tile.landmark ?? tile.name)} · ${total}만 원</strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase">취소</button></dialog>`);
     root.querySelectorAll<HTMLButtonElement>('[data-purchase]').forEach(button => button.addEventListener('click', () => {
       if (moving) return;
       game = buy(game!, button.dataset.purchase === 'landmark');
       render();
     }));
-    root.querySelector('#close-purchase')!.addEventListener('click', () => root.querySelector<HTMLDialogElement>('#purchase-options')!.close());
+    const purchaseDialog = root.querySelector<HTMLDialogElement>('#purchase-options')!;
+    root.querySelector('#close-purchase')!.addEventListener('click', () => purchaseDialog.close());
+    purchaseDialog.addEventListener('close', () => { photoRequest?.abort(); photoRequest = null; });
   }
   if (game?.phase === 'finished') {
     const winner = game.players.find(player => !player.bankrupt)!;
@@ -88,7 +94,11 @@ function render() {
     document.querySelector('#start')!.addEventListener('click', () => { game = createGame(names.slice(0, playerCount), selectedBoardSide()); render(); });
   } else {
     document.querySelector('#roll')?.addEventListener('click', () => { void throwDice(); });
-    document.querySelector('#buy')?.addEventListener('click', () => root.querySelector<HTMLDialogElement>('#purchase-options')!.showModal());
+    document.querySelector('#buy')?.addEventListener('click', () => {
+      const dialog = root.querySelector<HTMLDialogElement>('#purchase-options')!;
+      dialog.showModal();
+      void showDestinationPhoto(game!.boardTiles[game!.players[game!.current].position]);
+    });
     document.querySelector('#build-landmark')?.addEventListener('click', () => { if (moving) return; game = buildLandmark(game!); render(); });
     document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; game = endTurn(game!); render(); });
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
@@ -105,6 +115,28 @@ function render() {
         render();
       },
     });
+  }
+}
+async function showDestinationPhoto(tile: Tile) {
+  photoRequest?.abort();
+  const request = new AbortController();
+  photoRequest = request;
+  const container = root.querySelector<HTMLElement>('#destination-photo')!;
+  const unavailable = () => {
+    container.innerHTML = `<p>사진을 불러오지 못했어요. 구매는 계속할 수 있어요.</p><a href="https://ko.wikipedia.org/wiki/${encodeURIComponent(tile.landmark ?? tile.name)}" target="_blank" rel="noopener noreferrer">${escape(tile.landmark ?? tile.name)} 알아보기 ↗</a>`;
+  };
+  container.innerHTML = '<p>명소 사진을 불러오는 중…</p>';
+  const timeout = window.setTimeout(() => request.abort(), 10000);
+  try {
+    const photo = await loadDestinationPhoto(tile.name, tile.landmark, request.signal);
+    if (photoRequest !== request || !container.isConnected) return;
+    if (!photo) { unavailable(); return; }
+    container.innerHTML = `<a href="${escape(photo.sourceUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escape(photo.url)}" alt="${escape(photo.title)} 사진" referrerpolicy="no-referrer" decoding="async" /></a><figcaption><strong>${escape(photo.title)}</strong> · ${escape(tile.name)}<br />사진: ${escape(photo.artist)} · <a href="${escape(photo.licenseUrl)}" target="_blank" rel="noopener noreferrer">${escape(photo.license)}</a> · <a href="${escape(photo.sourceUrl)}" target="_blank" rel="noopener noreferrer">출처</a> · <a href="${escape(photo.articleUrl)}" target="_blank" rel="noopener noreferrer">더 알아보기 ↗</a></figcaption>`;
+    container.querySelector('img')!.addEventListener('error', unavailable, { once: true });
+  } catch {
+    if (photoRequest === request && container.isConnected) unavailable();
+  } finally {
+    window.clearTimeout(timeout);
   }
 }
 function randomDie(): number {
