@@ -48,3 +48,45 @@
 .compact .dice-total { margin-top: 7px; font-size: 11px; }
 .compact .dice-total strong { font-size: 22px; }
 .compact .double-label { font-size: 10px; }
+
+.mobile-turn-label, .mobile-feedback { display: none; }
+.history summary { cursor: pointer; font-size: 12px; font-weight: 700; padding: 10px 0; }
+@media (max-width: 767px) {
+  .playing header { padding: 4px 12px; min-height: 48px; }
+  .playing main { padding: 8px 10px calc(152px + env(safe-area-inset-bottom)); }
+  .playing .intro, .playing footer, .playing .board-note, .playing .scroll-hint { display: none; }
+  .playing .game-layout { gap: 8px; }
+  .playing .board-scroll { padding: 0; }
+  .playing .board.compact { width: min(100%, calc(100dvh - 290px)); min-width: 280px; }
+  .playing .play-panel { padding: 8px; border-radius: 12px; }
+  .playing .turn-heading { display: none; }
+  .playing .players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0; }
+  .playing .player-row { min-height: 48px; padding: 6px; gap: 6px; }
+  .playing .player-row .avatar { width: 22px; height: 26px; font-size: 10px; border-radius: 7px; }
+  .playing .player-row strong { font-size: 11px; }
+  .playing .player-row > b { font-size: 12px; }
+  .playing .player-row small { font-size: 9px; }
+  .playing .mobile-feedback { display: block; margin: 6px 2px 0; min-height: 32px; font-size: 11px; line-height: 1.5; color: #45644c; }
+  .playing .turn-actions {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+    padding: 6px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: #fffdf7; border-top: 1px solid #dedfd3; box-shadow: 0 -4px 20px #293d3512;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 56px 48px; column-gap: 8px;
+  }
+  .playing .action-details { grid-column: 1 / -1; border: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 20px 32px; gap: 0 8px; }
+  .playing .mobile-turn-label { display: block; grid-column: 1 / -1; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .playing .action-details > span { line-height: 1.4; font-size: 10px; }
+  .playing .action-details br { display: none; }
+  .playing .action-details > strong { font-size: 18px; }
+  .playing .turn-actions > .primary { grid-row: 2; grid-column: 2; height: 48px; font-size: 12px; gap: 6px; }
+  .playing .turn-actions:not(.can-buy) > .primary { grid-column: 1 / -1; }
+  .playing .secondary-slot { grid-row: 2; grid-column: 1; padding: 0; }
+  .playing .secondary-slot:empty { display: none; }
+  .playing .secondary-slot .secondary { height: 48px; font-size: 10px; }
+  .playing .keyboard-hint { display: none; }
+  .playing .history { padding: 0 8px; }
+  .playing .text-button { margin-top: 4px; }
+  /* Put setup first so families can start without scrolling past the board. */
+  body:not(.playing) .game-layout > aside { grid-row: 1; }
+  body:not(.playing) .tip { display: none; }
+}
