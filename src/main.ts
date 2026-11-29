@@ -2,7 +2,7 @@ import './style.css';
 import { interpolateBalance } from './balances.ts';
 import { loadPackagedPhoto } from './packaged-photos.ts';
 import { startCountdown } from './countdown.ts';
-import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent } from './game.ts';
+import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase } from './game.ts';
 import type { Game, Tile } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
@@ -69,20 +69,24 @@ function render() {
     dialog.querySelector('#resolve-event')!.addEventListener('click', () => { game = resolveEvent(game!); render(); });
     dialog.showModal();
   }
-  if (game?.phase === 'purchase') {
+  if (game?.phase === 'purchase' && !moving) {
     const player = game.players[game.current];
     const tile = game.boardTiles[player.position];
     const landmark = landmarkPrice(tile);
     const total = tile.price + landmark;
-    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title">${tile.icon} ${escape(tile.name)} 구매</h2><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure><button class="purchase-choice" data-purchase="city"><strong>도시만 구매 · ${tile.price}만 원</strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" ${player.money < total ? 'disabled' : ''}><strong>도시 + ${escape(tile.landmark ?? tile.name)} · ${total}만 원</strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase">취소</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title">${tile.icon} ${escape(tile.name)} 구매</h2><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure><button class="purchase-choice" data-purchase="city"><strong>도시만 구매 · ${tile.price}만 원</strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" ${player.money < total ? 'disabled' : ''}><strong>도시 + ${escape(tile.landmark ?? tile.name)} · ${total}만 원</strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase">구매 안 하기</button></dialog>`);
     root.querySelectorAll<HTMLButtonElement>('[data-purchase]').forEach(button => button.addEventListener('click', () => {
       if (moving) return;
       game = buy(game!, button.dataset.purchase === 'landmark');
       render();
     }));
     const purchaseDialog = root.querySelector<HTMLDialogElement>('#purchase-options')!;
-    root.querySelector('#close-purchase')!.addEventListener('click', () => purchaseDialog.close());
+    const decline = () => { game = declinePurchase(game!); render(); };
+    root.querySelector('#close-purchase')!.addEventListener('click', decline);
+    purchaseDialog.addEventListener('cancel', event => { event.preventDefault(); decline(); });
     purchaseDialog.addEventListener('close', () => { photoRequest?.abort(); photoRequest = null; });
+    purchaseDialog.showModal();
+    void showDestinationPhoto(tile);
   }
   if (game?.phase === 'finished') {
     const winner = game.players.find(player => !player.bankrupt)!;
@@ -107,11 +111,6 @@ function render() {
     document.querySelector('#start')!.addEventListener('click', () => { game = createGame(names.slice(0, playerCount), selectedBoardSide()); render(); });
   } else {
     document.querySelector('#roll')?.addEventListener('click', () => { void throwDice(); });
-    document.querySelector('#buy')?.addEventListener('click', () => {
-      const dialog = root.querySelector<HTMLDialogElement>('#purchase-options')!;
-      dialog.showModal();
-      void showDestinationPhoto(game!.boardTiles[game!.players[game!.current].position]);
-    });
     document.querySelector('#build-landmark')?.addEventListener('click', () => { if (moving) return; game = buildLandmark(game!); render(); });
     document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; game = endTurn(game!); render(); });
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
@@ -274,7 +273,7 @@ function playPanel(state: Game) {
   const action = state.phase === 'event'
     ? '<button class="primary" disabled>이벤트 카드 확인 중…</button>'
     : state.phase === 'purchase'
-    ? '<button class="primary" id="buy" data-primary-action aria-keyshortcuts="Space">구매 옵션 보기</button>'
+    ? '<button class="primary" disabled>구매 선택 중…</button>'
     : state.phase === 'upgrade'
     ? `<button class="primary" id="build-landmark" data-primary-action aria-keyshortcuts="Space">🏛️ ${escape(tile.landmark ?? tile.name)} 짓기</button>`
     : state.phase === 'roll'

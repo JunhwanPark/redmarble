@@ -248,6 +248,14 @@ export function buy(game: Game, withLandmark = false): Game {
   addLog(next, `${player.name}, ${tile.name}${withLandmark ? ` 도시와 ${tile.landmark}` : ''}를 ${cost}만 원에 구매했어요.`);
   return next;
 }
+export function declinePurchase(game: Game): Game {
+  if (game.phase !== 'purchase') return game;
+  const next = structuredClone(game);
+  next.phase = 'end';
+  const player = next.players[next.current];
+  addLog(next, `${player.name}, ${next.boardTiles[player.position].name}은 구매하지 않고 지나가요.`);
+  return next;
+}
 export function buildLandmark(game: Game): Game {
   if (game.phase !== 'upgrade') return game;
   const player = game.players[game.current];

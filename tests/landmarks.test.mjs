@@ -1,4 +1,5 @@
 import { createGame } from './fixtures.mjs';
+import { declinePurchase } from '../src/game.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { roll, buy, endTurn, buildLandmark, landmarkPrice, cityRent, STARTING_MONEY } from '../src/game.ts';
@@ -8,6 +9,21 @@ test('시작 자금은 3000만 원이며 도시 가격에 따라 랜드마크 �
   assert.equal(STARTING_MONEY, 3000);
   assert.ok(game.players.every(p => p.money === 3000));
   assert.ok(new Set(game.boardTiles.filter(t => t.price).map(landmarkPrice)).size > 10);
+});
+
+test('구매 안 하기는 금액·소유권을 유지하고 더블 추가 기회도 보존한다', () => {
+  const initial = createGame(['가','나'],6);
+  assert.equal(declinePurchase(initial),initial);
+  const arrived = roll(initial,[1,1]);
+  const declined = declinePurchase(arrived);
+  assert.equal(declined.phase,'end');
+  assert.equal(declined.players[0].money,3000);
+  assert.deepEqual(declined.owners,{});
+  assert.deepEqual(declined.landmarks,{});
+  assert.equal(declined.extraRoll,true);
+  assert.equal(endTurn(declined).current,0);
+  assert.equal(arrived.phase,'purchase');
+  assert.equal(declinePurchase(declined),declined);
 });
 
 for (const side of [6, 10]) {
