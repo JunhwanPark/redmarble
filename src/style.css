@@ -113,6 +113,7 @@
 .victory h2 span { font-size: 22px; color: #293d35; }
 .victory > p { color: #7f867e; }
 dialog[open] { transform-origin: center; animation: card-appear 240ms ease-out; }
+#purchase-title:focus { outline: none; }
 dialog[open]::backdrop { animation: card-backdrop-appear 180ms ease-out; }
 @keyframes card-appear {
   from { opacity: 0; transform: translateY(18px) scale(.92) rotate(-1deg); }
