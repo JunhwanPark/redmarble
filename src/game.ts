@@ -1,11 +1,12 @@
-export type Tile = { name: string; icon: string; price: number; rent: number; group: string };
+import { pickCities } from './cities.ts';
+export type Tile = { name: string; icon: string; price: number; rent: number; group: string; country?: string };
 export const BOARD_SIDE = 10;
 export const CORNER_INTERVAL = BOARD_SIDE - 1;
-export type BoardSide = 5 | 10;
+export type BoardSide = 5 | 6 | 10;
 export const WIDE_BOARD_MIN_WIDTH = 768;
 export const TRAVEL_FUND_FEE = 100;
 export function boardSideForWidth(width: number): BoardSide {
-  return width >= WIDE_BOARD_MIN_WIDTH ? 10 : 5;
+  return width >= WIDE_BOARD_MIN_WIDTH ? 10 : 6;
 }
 export const tiles: Tile[] = [
   { name: '출발', icon: '🚩', price: 0, rent: 0, group: 'special' },
@@ -47,7 +48,7 @@ export const tiles: Tile[] = [
 ];
 // Start at bottom right, then move left, up, right, and down.
 export function getBoardTiles(side: BoardSide): Tile[] {
-  return side === 10 ? tiles : tiles.filter((_, index) => index % CORNER_INTERVAL < 4);
+  return side === 10 ? tiles : tiles.filter((_, index) => index % CORNER_INTERVAL < side - 1);
 }
 export function getBoardPositions(side: BoardSide): number[][] {
   const interval = side - 1;
@@ -64,23 +65,28 @@ export const boardPositions = getBoardPositions(BOARD_SIDE);
 export type Player = { name: string; money: number; position: number; bankrupt: boolean; islandTurns: number };
 export type Game = {
   readonly boardSide: BoardSide;
+  readonly boardTiles: Tile[];
   extraRoll: boolean;
   travelFund: number;
   movement: number[];
   players: Player[]; owners: Record<number, number>; current: number;
   phase: 'roll' | 'purchase' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
-export function createGame(names: string[], boardSide: BoardSide = 10): Game {
+export function createGame(names: string[], boardSide: BoardSide = 10, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
-  if (boardSide !== 5 && boardSide !== 10) throw new Error('지원하지 않는 보드 크기입니다.');
-  return { boardSide, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
+  if (boardSide !== 5 && boardSide !== 6 && boardSide !== 10) throw new Error('지원하지 않는 보드 크기입니다.');
+  const template = getBoardTiles(boardSide);
+  const cities = pickCities(template.filter(tile => tile.price > 0).length, random);
+  let cityIndex = 0;
+  const boardTiles = template.map(tile => tile.price ? { ...tile, ...cities[cityIndex++] } : { ...tile });
+  return { boardSide, boardTiles, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[]): Game {
   if (game.phase !== 'roll') return game;
   if (dice.length !== 2 || dice.some(d => !Number.isInteger(d) || d < 1 || d > 6)) throw new Error('올바르지 않은 주사위입니다.');
   const next = structuredClone(game);
-  const tiles = getBoardTiles(next.boardSide);
+  const tiles = next.boardTiles;
   const cornerInterval = next.boardSide - 1;
   const player = next.players[next.current];
   const destination = player.position + dice[0] + dice[1];
@@ -139,7 +145,7 @@ export function buy(game: Game): Game {
   if (game.phase !== 'purchase') return game;
   const next = structuredClone(game);
   const player = next.players[next.current];
-  const tile = getBoardTiles(next.boardSide)[player.position];
+  const tile = next.boardTiles[player.position];
   if (player.money < tile.price) return game;
   player.money -= tile.price;
   next.owners[player.position] = next.current;

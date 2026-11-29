@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createGame, roll, buy, endTurn, tiles, boardPositions, BOARD_SIDE, CORNER_INTERVAL, boardSideForWidth, getBoardTiles, getBoardPositions } from '../src/game.ts';
 
 test('화면 너비 768px 경계에서 작은 판과 큰 판을 선택한다', () => {
-  assert.equal(boardSideForWidth(390), 5);
-  assert.equal(boardSideForWidth(767), 5);
+  assert.equal(boardSideForWidth(390), 6);
+  assert.equal(boardSideForWidth(767), 6);
   assert.equal(boardSideForWidth(768), 10);
   assert.equal(boardSideForWidth(1440), 10);
 });
@@ -20,6 +20,29 @@ test('작은 판은 기존 도시 12개와 코너 4개로 연결한다', () => {
     const next = positions[(index + 1) % positions.length];
     assert.equal(Math.abs(row - next[0]) + Math.abs(column - next[1]), 1);
   });
+});
+
+test('모바일 6칸 판은 도시 16개와 코너 4개를 연결하고 무인도 위치를 적용한다', () => {
+  const game = createGame(['가','나'], 6);
+  assert.equal(game.boardTiles.length, 20);
+  assert.equal(game.boardTiles.filter(tile => tile.price > 0).length, 16);
+  assert.deepEqual([0,5,10,15].map(i => game.boardTiles[i].name), ['출발','무인도','여행 선물','여행 기금']);
+  const positions = getBoardPositions(6);
+  assert.equal(new Set(positions.map(p => p.join(','))).size, 20);
+  positions.forEach(([row, column], index) => {
+    assert.ok(row === 1 || row === 6 || column === 1 || column === 6);
+    const next = positions[(index + 1) % 20];
+    assert.equal(Math.abs(row - next[0]) + Math.abs(column - next[1]), 1);
+  });
+  const landed = roll(game, [2,3]);
+  assert.equal(landed.players[0].islandTurns, 3);
+  landed.phase = 'roll';
+  assert.equal(roll(landed, [1,2]).players[0].position, 5);
+  const crossing = createGame(['가','나'], 6);
+  crossing.players[0].position = 19;
+  const next = roll(crossing, [1,2]);
+  assert.equal(next.players[0].position, 2);
+  assert.equal(next.players[0].money, 1520);
 });
 
 for (const side of [5, 10]) {
