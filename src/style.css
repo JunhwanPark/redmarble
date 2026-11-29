@@ -73,7 +73,11 @@
 .tile > .tokens { position: static; grid-row: 4; grid-column: 1; min-height: 12px; justify-content: center; gap: 0; }
 .tile .token { width: 12px; height: 12px; font-size: 7px; flex-shrink: 0; }
 .tile > .owner { position: static; grid-row: 1; grid-column: 1; max-width: 100%; transform: none; border-radius: 3px; line-height: 1; font-size: 7px; padding: 0 3px; }
-.tile.landmarked { box-shadow: inset 0 0 0 1px var(--owner); background: #fff4d9; }
+.tile.owned { background: color-mix(in srgb, var(--owner) 18%, #fffdf7); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--owner) 60%, transparent); }
+.tile.owned > small { color: #293d35; }
+.tile > .landmark-badge { grid-row: 4; grid-column: 1; justify-self: end; align-self: center; display: grid; place-items: center; width: 16px; height: 15px; font-size: 14px; line-height: 1; background: #fffdf7; border: 1px solid var(--owner); border-radius: 3px; }
+.tile.landmarked > .tokens { width: 100%; padding-right: 17px; }
+.tile.landmarked .token + .token { margin-left: -3px; }
 .play-panel .turn-actions > .primary { background: var(--turn-color); box-shadow: 0 4px 0 color-mix(in srgb, var(--turn-color) 75%, black); }
 .play-panel .turn-actions > .primary:hover { background: color-mix(in srgb, var(--turn-color) 88%, black); }
 .play-panel .turn-actions > .primary:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--turn-color) 75%, black); }
