@@ -1,4 +1,5 @@
 import './style.css';
+import { startCountdown } from './countdown.ts';
 import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, landmarkPrice, cityRent, buildLandmark } from './game.ts';
 import type { Game } from './game.ts';
 
@@ -7,6 +8,7 @@ let game: Game | null = null;
 let playerCount = 2;
 let historyExpanded = false;
 let moving = false;
+let cancelHandoff: (() => void) | null = null;
 const wideScreen = window.matchMedia(`(min-width: ${WIDE_BOARD_MIN_WIDTH}px)`);
 const selectedBoardSide = () => game?.boardSide ?? boardSideForWidth(window.innerWidth);
 wideScreen.addEventListener('change', () => { if (!game) render(); });
@@ -46,6 +48,8 @@ root.addEventListener('click', event => {
   dialog.showModal();
 });
 function render() {
+  cancelHandoff?.();
+  cancelHandoff = null;
   document.body.classList.toggle('playing', game !== null);
   root.innerHTML = `${header()}<main><div class="intro"><div><span class="eyebrow">FAMILY BOARD GAME · 01</span><h1>우리 가족의<br class="mobile-break" /> 세계 여행 <span>✦</span></h1><p>작은 화면에 모여, 커다란 추억을 만들어요.</p></div><span class="badge"><i></i> ${game ? '여행 중' : '한 기기 플레이'} · 2–4명</span></div><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 2) * 4}개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. 각자 3,000만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>무인도에서는 매 차례 더블로 탈출을 시도해요. 실패하면 한 차례 쉬며, 3회 실패 후 다음 차례에는 자유롭게 이동해요. 도착한 차례에는 탈출을 시도하지 않아요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>출발점을 지나면 20만 원을 받아요. 여행 기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행 선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 도시와 대표 명소를 함께 구매하거나 자기 도시에 다시 도착해 추가할 수 있어요. 명소가 있으면 통행료는 3배입니다. 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
   if (game?.phase === 'purchase') {
@@ -88,6 +92,19 @@ function render() {
     document.querySelector('#build-landmark')?.addEventListener('click', () => { if (moving) return; game = buildLandmark(game!); render(); });
     document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; game = endTurn(game!); render(); });
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
+  }
+  if (game?.phase === 'end' && !game.extraRoll && !moving) {
+    const expectedGame = game;
+    const button = root.querySelector<HTMLButtonElement>('#next')!;
+    cancelHandoff = startCountdown({
+      canTick: () => game === expectedGame && !moving && !document.hidden && !root.querySelector('dialog[open]'),
+      onTick: remaining => { button.textContent = `기기 전달 · ${remaining}초 후 다음 차례 →`; },
+      onComplete: () => {
+        if (game !== expectedGame || game.phase !== 'end' || moving) return;
+        game = endTurn(game);
+        render();
+      },
+    });
   }
 }
 function randomDie(): number {
