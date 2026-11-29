@@ -2,7 +2,7 @@ import './style.css';
 import { interpolateBalance } from './balances.ts';
 import { loadPackagedPhoto } from './packaged-photos.ts';
 import { startCountdown } from './countdown.ts';
-import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase, settleRent } from './game.ts';
+import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase, settleRent, settleFund } from './game.ts';
 import type { Game, Tile } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
@@ -133,6 +133,20 @@ function render() {
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
   }
   refreshBalances(previousBalances);
+  if (game?.phase === 'fund' && game.pendingFund && !moving) {
+    const expectedGame = game;
+    const { gift, amount } = game.pendingFund;
+    root.insertAdjacentHTML('beforeend', `<dialog id="fund-notice" aria-labelledby="fund-title"><h2 id="fund-title">${gift ? '🎁 여행 선물' : '💰 여행 기금'}</h2><p>${gift ? '여행자들이 모은 기금을 선물로 받아요.' : '다음 여행자를 위해 공동 여행 기금을 모아요. 여행 선물 칸에 도착하면 적립된 기금을 받을 수 있어요.'}</p><p class="rent-amount">${gift ? '받을 금액' : '납부할 금액'} <strong>${money(amount)}<small>만 원</small></strong></p><p>${gift && amount === 0 ? '아직 적립된 기금이 없어요.' : `현재 공동 기금: ${money(game.travelFund)}만 원`}</p><button class="primary" id="close-fund" autofocus>확인하고 정산</button></dialog>`);
+    const dialog = root.querySelector<HTMLDialogElement>('#fund-notice')!;
+    const close = () => {
+      if (game !== expectedGame || moving) return;
+      game = settleFund(game);
+      render();
+    };
+    dialog.querySelector('#close-fund')!.addEventListener('click', close);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    dialog.showModal();
+  }
   if (game?.phase === 'end' && !moving) {
     const expectedGame = game;
     const button = root.querySelector<HTMLButtonElement>('#next')!;
@@ -287,7 +301,9 @@ function playPanel(state: Game) {
   const tile = state.boardTiles[current.position];
   const winner = state.players.find(p => !p.bankrupt)!;
   const investing = state.phase === 'purchase' || state.phase === 'upgrade';
-  const action = state.phase === 'rent'
+  const action = state.phase === 'fund'
+    ? '<button class="primary" disabled>여행 기금·선물 확인 중…</button>'
+    : state.phase === 'rent'
     ? '<button class="primary" disabled>통행료 확인 중…</button>'
     : state.phase === 'event'
     ? '<button class="primary" disabled>이벤트 카드 확인 중…</button>'

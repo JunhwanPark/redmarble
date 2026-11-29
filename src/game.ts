@@ -81,11 +81,12 @@ export type Game = {
   usedEvents: string[];
   activeEvent: EventCard | null;
   pendingRent: { position: number; owner: number; amount: number; fullRent: number } | null;
+  pendingFund?: { gift: boolean; amount: number } | null;
   extraRoll: boolean;
   travelFund: number;
   movement: number[];
   players: Player[]; owners: Record<number, number>; current: number;
-  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
+  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'fund' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = 10, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
@@ -153,15 +154,13 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
     next.extraRoll = false;
     addLog(next, `${player.name}, 무인도에 도착했어요. 더블로 탈출하거나 최대 3회를 쉬어요.`);
   } else if (player.position === cornerInterval * 2) {
-    const gift = next.travelFund;
-    player.money += gift;
-    next.travelFund = 0;
-    addLog(next, gift ? `여행 선물로 적립된 기금 ${gift}만 원을 받았어요!` : '여행 선물에 아직 적립된 기금이 없어요.');
+    next.pendingFund = { gift: true, amount: next.travelFund };
+    next.phase = 'fund';
+    return next;
   } else if (player.position === cornerInterval * 3) {
-    const payment = Math.min(player.money, TRAVEL_FUND_FEE);
-    player.money -= payment;
-    next.travelFund += payment;
-    addLog(next, `여행 기금 ${payment}만 원을 냈어요. 누적 ${next.travelFund}만 원!`);
+    next.pendingFund = { gift: false, amount: Math.min(player.money, TRAVEL_FUND_FEE) };
+    next.phase = 'fund';
+    return next;
   }
   resolveBankruptcy(next);
   if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
@@ -247,6 +246,26 @@ export function buy(game: Game, withLandmark = false): Game {
   if (withLandmark) next.landmarks[player.position] = true;
   next.phase = 'end';
   addLog(next, `${player.name}, ${tile.name}${withLandmark ? ` 도시와 ${tile.landmark}` : ''}를 ${cost}만 원에 구매했어요.`);
+  return next;
+}
+export function settleFund(game: Game): Game {
+  if (game.phase !== 'fund' || !game.pendingFund) return game;
+  const next = structuredClone(game);
+  const { gift, amount } = game.pendingFund;
+  const player = next.players[next.current];
+  if (gift) {
+    player.money += amount;
+    next.travelFund = 0;
+    addLog(next, amount ? `여행 선물로 적립된 기금 ${amount}만 원을 받았어요!` : '여행 선물에 아직 적립된 기금이 없어요.');
+  } else {
+    player.money -= amount;
+    next.travelFund += amount;
+    addLog(next, `여행 기금 ${amount}만 원을 냈어요. 누적 ${next.travelFund}만 원!`);
+  }
+  next.pendingFund = null;
+  next.phase = 'end';
+  resolveBankruptcy(next);
+  if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
   return next;
 }
 export function settleRent(game: Game): Game {
