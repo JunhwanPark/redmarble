@@ -21,6 +21,35 @@ const names = ['여행자 1', '여행자 2', '여행자 3', '여행자 4'];
 const colors = ['#d94e3d', '#288b79', '#c08b29', '#647cc0'];
 const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 const money = (value: number) => value.toLocaleString('ko-KR');
+// Keep the modal and backdrop visible until the exit animation finishes.
+function dismissDialog(dialog: HTMLDialogElement, afterClose: () => void = () => {}) {
+  if (!dialog.open || dialog.classList.contains('closing')) return;
+  const finish = () => {
+    dialog.close();
+    dialog.classList.remove('closing');
+    dialog.inert = false;
+    afterClose();
+  };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+    return;
+  }
+  dialog.inert = true;
+  dialog.classList.add('closing');
+  let completed = false;
+  const complete = () => {
+    if (completed) return;
+    completed = true;
+    window.clearTimeout(timeout);
+    dialog.removeEventListener('animationend', onEnd);
+    finish();
+  };
+  const onEnd = (event: AnimationEvent) => {
+    if (event.target === dialog && event.animationName === 'card-disappear') complete();
+  };
+  const timeout = window.setTimeout(complete, 220);
+  dialog.addEventListener('animationend', onEnd);
+}
 function header() {
   return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark" aria-hidden="true">🎲</span> redmarble<span class="brand-dot">.</span></a><button class="quiet" id="rules">게임 방법 <span>↗</span></button></header>`;
 }
@@ -49,7 +78,8 @@ root.addEventListener('click', event => {
   root.querySelector('#landmark-info')?.remove();
   root.insertAdjacentHTML('beforeend', `<dialog id="landmark-info" aria-labelledby="landmark-info-title"><div class="trophy" aria-hidden="true">🏛️</div><h2 id="landmark-info-title">${escape(tile.landmark ?? tile.name)}</h2><p>${escape(tile.name)} · ${escape(tile.country ?? '')}</p><p>${escape(game.players[owner].name)} 소유 · 통행료 ${cityRent(game, position)}만 원</p><button class="primary" id="close-landmark-info" autofocus>닫기</button></dialog>`);
   const dialog = root.querySelector<HTMLDialogElement>('#landmark-info')!;
-  dialog.querySelector('#close-landmark-info')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector('#close-landmark-info')!.addEventListener('click', () => dismissDialog(dialog));
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(dialog); });
   dialog.showModal();
 });
 function render() {
@@ -70,7 +100,7 @@ function render() {
     root.insertAdjacentHTML('beforeend', `<dialog id="event-card" class="event-card" aria-labelledby="event-title"><div class="event-icon" aria-hidden="true">🃏</div><p class="eyebrow">여행의 뜻밖의 순간 · ${game.usedEvents.length}/30</p><h2 id="event-title">${escape(card?.title ?? '이벤트 카드')}</h2><p>${description}</p><p class="rent-amount">예상 금액 변화 <strong class="amount-${direction}">${change > 0 ? '+' : change < 0 ? '−' : ''}${money(Math.abs(change))}<small>만 원</small></strong></p><button class="primary" id="resolve-event" autofocus>확인하고 효과 적용</button></dialog>`);
     const dialog = root.querySelector<HTMLDialogElement>('#event-card')!;
     dialog.addEventListener('cancel', event => event.preventDefault());
-    dialog.querySelector('#resolve-event')!.addEventListener('click', () => { game = resolveEvent(game!); render(); });
+    dialog.querySelector('#resolve-event')!.addEventListener('click', () => dismissDialog(dialog, () => { game = resolveEvent(game!); render(); }));
     dialog.showModal();
   }
   if (game?.phase === 'rent' && game.pendingRent && !moving) {
@@ -82,8 +112,11 @@ function render() {
     const dialog = root.querySelector<HTMLDialogElement>('#rent-notice')!;
     const pay = () => {
       if (game !== expectedGame || moving) return;
-      game = settleRent(game);
-      render();
+      dismissDialog(dialog, () => {
+        if (game !== expectedGame) return;
+        game = settleRent(game);
+        render();
+      });
     };
     dialog.querySelector('#pay-rent')!.addEventListener('click', pay);
     dialog.addEventListener('cancel', event => { event.preventDefault(); pay(); });
@@ -98,8 +131,10 @@ function render() {
     root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title" tabindex="-1" autofocus>${tile.icon} ${escape(tile.name)} 구매</h2><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure><button class="purchase-choice" data-purchase="city" aria-keyshortcuts="1"><strong>[1] 도시만 구매 · <span class="amount-expense">−${money(tile.price)}만 원</span></strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" aria-keyshortcuts="2" ${player.money < total ? 'disabled' : ''}><strong>[2] 도시 + ${escape(tile.landmark ?? tile.name)} · <span class="amount-expense">−${money(total)}만 원</span></strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase" aria-keyshortcuts="3">[3] 구매 안 하기</button></dialog>`);
     root.querySelectorAll<HTMLButtonElement>('[data-purchase]').forEach(button => button.addEventListener('click', () => {
       if (moving) return;
-      game = buy(game!, button.dataset.purchase === 'landmark');
-      render();
+      dismissDialog(purchaseDialog, () => {
+        game = buy(game!, button.dataset.purchase === 'landmark');
+        render();
+      });
     }));
     const purchaseDialog = root.querySelector<HTMLDialogElement>('#purchase-options')!;
     purchaseDialog.addEventListener('keydown', event => {
@@ -112,7 +147,7 @@ function render() {
       const button = purchaseDialog.querySelector<HTMLButtonElement>(selector);
       if (button && !button.disabled) button.click();
     });
-    const decline = () => { game = declinePurchase(game!); render(); };
+    const decline = () => dismissDialog(purchaseDialog, () => { game = declinePurchase(game!); render(); });
     root.querySelector('#close-purchase')!.addEventListener('click', decline);
     purchaseDialog.addEventListener('cancel', event => { event.preventDefault(); decline(); });
     purchaseDialog.addEventListener('close', () => { photoRequest?.abort(); photoRequest = null; });
@@ -123,16 +158,25 @@ function render() {
     const winner = game.players.find(player => !player.bankrupt)!;
     root.insertAdjacentHTML('beforeend', `<dialog id="victory" class="victory" aria-labelledby="victory-title"><div class="trophy" aria-hidden="true">🏆</div><p class="eyebrow">여행의 우승자</p><h2 id="victory-title">${escape(winner.name)}<br /><span>우승을 축하해요!</span></h2><p>마지막까지 멋진 여행을 이어갔어요.</p><button class="primary" data-new-game autofocus>새 여행 시작하기</button><button class="secondary" id="view-result">최종 보드 보기</button></dialog>`);
     root.querySelector<HTMLDialogElement>('#victory')!.showModal();
-    root.querySelector('#view-result')!.addEventListener('click', () => root.querySelector<HTMLDialogElement>('#victory')!.close());
+    const victoryDialog = root.querySelector<HTMLDialogElement>('#victory')!;
+    root.querySelector('#view-result')!.addEventListener('click', () => dismissDialog(victoryDialog));
+    victoryDialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(victoryDialog); });
   }
-  root.querySelectorAll('[data-new-game]').forEach(button => button.addEventListener('click', () => { game = null; historyExpanded = false; render(); }));
+  root.querySelectorAll('[data-new-game]').forEach(button => button.addEventListener('click', () => {
+    const restart = () => { game = null; historyExpanded = false; render(); };
+    const dialog = button.closest('dialog');
+    if (dialog) dismissDialog(dialog, restart);
+    else restart();
+  }));
   const scroller = document.querySelector<HTMLDivElement>('.board-scroll')!;
   const activeTile = scroller.querySelector<HTMLElement>('.tile.active');
   scroller.scrollLeft = activeTile
     ? activeTile.offsetLeft - (scroller.clientWidth - activeTile.clientWidth) / 2
     : scroller.scrollWidth;
   document.querySelector('#rules')!.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#help')!.showModal());
-  document.querySelector('#close-help')!.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#help')!.close());
+  const helpDialog = root.querySelector<HTMLDialogElement>('#help')!;
+  document.querySelector('#close-help')!.addEventListener('click', () => dismissDialog(helpDialog));
+  helpDialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(helpDialog); });
   document.querySelector<HTMLDetailsElement>('#travel-history')?.addEventListener('toggle', event => {
     historyExpanded = (event.currentTarget as HTMLDetailsElement).open;
   });
@@ -154,8 +198,11 @@ function render() {
     const dialog = root.querySelector<HTMLDialogElement>('#fund-notice')!;
     const close = () => {
       if (game !== expectedGame || moving) return;
-      game = settleFund(game);
-      render();
+      dismissDialog(dialog, () => {
+        if (game !== expectedGame) return;
+        game = settleFund(game);
+        render();
+      });
     };
     dialog.querySelector('#close-fund')!.addEventListener('click', close);
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });

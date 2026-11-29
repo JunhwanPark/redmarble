@@ -115,6 +115,16 @@
 dialog[open] { transform-origin: center; animation: card-appear 240ms ease-out; }
 #purchase-title:focus { outline: none; }
 dialog[open]::backdrop { animation: card-backdrop-appear 180ms ease-out; }
+dialog[open].closing { animation: card-disappear 160ms ease-in forwards; }
+dialog[open].closing::backdrop { animation: card-backdrop-disappear 160ms ease-in forwards; }
+@keyframes card-disappear {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(12px) scale(.95); }
+}
+@keyframes card-backdrop-disappear {
+  from { background: #213b3277; }
+  to { background: #213b3200; }
+}
 @keyframes card-appear {
   from { opacity: 0; transform: translateY(18px) scale(.92) rotate(-1deg); }
   75% { opacity: 1; transform: translateY(-2px) scale(1.01) rotate(0deg); }
@@ -125,7 +135,7 @@ dialog[open]::backdrop { animation: card-backdrop-appear 180ms ease-out; }
   to { background: #213b3277; }
 }
 @media (prefers-reduced-motion: reduce) {
-  dialog[open], dialog[open]::backdrop { animation: none; }
+  dialog[open], dialog[open]::backdrop, dialog[open].closing, dialog[open].closing::backdrop { animation: none; }
 }
 .purchase-choice { display: grid; gap: 8px; width: 100%; padding: 16px; margin: 12px 0; border: 1px solid #d6dccc; border-radius: 10px; background: #faf7f0; color: #293d35; text-align: left; }
 .purchase-choice strong { font-size: 15px; }
