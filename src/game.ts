@@ -136,7 +136,10 @@ export function roll(game: Game, dice: number[]): Game {
     player.bankrupt = true;
     for (const [position, id] of Object.entries(next.owners)) if (id === next.current) delete next.owners[Number(position)];
     addLog(next, `${player.name}의 여행이 끝났어요. 소유 도시는 다시 구매할 수 있어요.`);
-    if (next.players.filter(p => !p.bankrupt).length === 1) next.phase = 'finished';
+    if (next.players.filter(p => !p.bankrupt).length === 1) {
+      next.phase = 'finished';
+      addLog(next, `🏆 ${next.players.find(p => !p.bankrupt)!.name} 우승! 축하합니다!`);
+    }
   }
   if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
   return next;

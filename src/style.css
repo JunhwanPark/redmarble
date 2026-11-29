@@ -52,6 +52,11 @@
 .compact .double-label { font-size: 10px; }
 
 .mobile-turn-label { display: none; }
+.victory { text-align: center; padding: 32px 24px; }
+.victory .trophy { font-size: 72px; line-height: 1.2; margin-bottom: 16px; }
+.victory h2 { font-size: 34px; line-height: 1.4; overflow-wrap: anywhere; margin: 16px 0; color: var(--red); }
+.victory h2 span { font-size: 22px; color: #293d35; }
+.victory > p { color: #7f867e; }
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 }

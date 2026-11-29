@@ -205,6 +205,27 @@ test('인원 제한과 초기 자금', () => {
   assert.throws(() => createGame(['1','2','3','4','5']));
   assert.equal(createGame(['가','나']).players[0].money, 1500);
 });
+
+for (const side of [6, 10]) {
+  test(`${side}칸 판에서 출발점에 멈추거나 통과하면 20만 원을 한 번 지급한다`, () => {
+    const count = getBoardTiles(side).length;
+    const game = createGame(['가','나'], side);
+    game.players[0].position = count - 3;
+    const landed = roll(game, [1,2]);
+    assert.equal(landed.players[0].position, 0);
+    assert.equal(landed.players[0].money, 1520);
+    const passed = roll(game, [2,3]);
+    assert.equal(passed.players[0].position, 2);
+    assert.equal(passed.players[0].money, 1520);
+    assert.equal(passed.log.filter(line => line.includes('여행 지원금')).length, 1);
+    const notYet = roll(game, [1,1]);
+    assert.equal(notYet.players[0].position, count - 1);
+    assert.equal(notYet.players[0].money, 1500);
+    const next = endTurn(landed);
+    next.current = 0;
+    assert.equal(roll(next, [1,2]).players[0].money, 1520);
+  });
+}
 test('구매, 통행료와 상태 불변성', () => {
   const initial = createGame(['가','나']);
   const arrived = roll(initial, [1,2]);
