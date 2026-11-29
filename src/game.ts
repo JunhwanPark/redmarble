@@ -5,6 +5,13 @@ export const CORNER_INTERVAL = BOARD_SIDE - 1;
 export type BoardSide = 5 | 6 | 10;
 export const WIDE_BOARD_MIN_WIDTH = 768;
 export const TRAVEL_FUND_FEE = 100;
+export const STARTING_MONEY = 3000;
+export function landmarkPrice(tile: Tile): number {
+  return Math.ceil(tile.price * 0.75 / 10) * 10;
+}
+export function cityRent(game: Game, position: number): number {
+  return game.boardTiles[position].rent * (game.landmarks[position] ? 3 : 1);
+}
 export function boardSideForWidth(width: number): BoardSide {
   return width >= WIDE_BOARD_MIN_WIDTH ? 10 : 6;
 }
@@ -66,11 +73,12 @@ export type Player = { name: string; money: number; position: number; bankrupt: 
 export type Game = {
   readonly boardSide: BoardSide;
   readonly boardTiles: Tile[];
+  landmarks: Record<number, boolean>;
   extraRoll: boolean;
   travelFund: number;
   movement: number[];
   players: Player[]; owners: Record<number, number>; current: number;
-  phase: 'roll' | 'purchase' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
+  phase: 'roll' | 'purchase' | 'upgrade' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = 10, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
@@ -79,7 +87,7 @@ export function createGame(names: string[], boardSide: BoardSide = 10, random: (
   const cities = pickCities(template.filter(tile => tile.price > 0).length, random);
   let cityIndex = 0;
   const boardTiles = template.map(tile => tile.price ? { ...tile, ...cities[cityIndex++] } : { ...tile });
-  return { boardSide, boardTiles, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
+  return { boardSide, boardTiles, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: STARTING_MONEY, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 3,000만 원으로 여행을 시작해요.'], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[]): Game {
@@ -111,8 +119,9 @@ export function roll(game: Game, dice: number[]): Game {
   next.phase = 'end';
   const owner = next.owners[player.position];
   if (tile.price && owner === undefined && player.money >= tile.price) next.phase = 'purchase';
+  else if (tile.price && owner === next.current && !next.landmarks[player.position] && player.money >= landmarkPrice(tile)) next.phase = 'upgrade';
   else if (owner !== undefined && owner !== next.current) {
-    const payment = Math.min(player.money, tile.rent);
+    const payment = Math.min(player.money, cityRent(next, player.position));
     player.money -= payment;
     next.players[owner].money += payment;
     addLog(next, `${next.players[owner].name}에게 통행료 ${payment}만 원을 냈어요.`);
@@ -134,7 +143,10 @@ export function roll(game: Game, dice: number[]): Game {
   if (player.money === 0) {
     next.extraRoll = false;
     player.bankrupt = true;
-    for (const [position, id] of Object.entries(next.owners)) if (id === next.current) delete next.owners[Number(position)];
+    for (const [position, id] of Object.entries(next.owners)) if (id === next.current) {
+      delete next.owners[Number(position)];
+      delete next.landmarks[Number(position)];
+    }
     addLog(next, `${player.name}의 여행이 끝났어요. 소유 도시는 다시 구매할 수 있어요.`);
     if (next.players.filter(p => !p.bankrupt).length === 1) {
       next.phase = 'finished';
@@ -144,20 +156,35 @@ export function roll(game: Game, dice: number[]): Game {
   if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
   return next;
 }
-export function buy(game: Game): Game {
+export function buy(game: Game, withLandmark = false): Game {
   if (game.phase !== 'purchase') return game;
   const next = structuredClone(game);
   const player = next.players[next.current];
   const tile = next.boardTiles[player.position];
-  if (player.money < tile.price) return game;
-  player.money -= tile.price;
+  const cost = tile.price + (withLandmark ? landmarkPrice(tile) : 0);
+  if (!tile.price || next.owners[player.position] !== undefined || player.money < cost) return game;
+  player.money -= cost;
   next.owners[player.position] = next.current;
+  if (withLandmark) next.landmarks[player.position] = true;
   next.phase = 'end';
-  addLog(next, `${player.name}, ${tile.name}을 ${tile.price}만 원에 구매했어요.`);
+  addLog(next, `${player.name}, ${tile.name}${withLandmark ? ' 도시와 랜드마크' : ''}를 ${cost}만 원에 구매했어요.`);
+  return next;
+}
+export function buildLandmark(game: Game): Game {
+  if (game.phase !== 'upgrade') return game;
+  const player = game.players[game.current];
+  const tile = game.boardTiles[player.position];
+  const cost = landmarkPrice(tile);
+  if (!tile.price || game.owners[player.position] !== game.current || game.landmarks[player.position] || player.money < cost) return game;
+  const next = structuredClone(game);
+  next.players[next.current].money -= cost;
+  next.landmarks[player.position] = true;
+  next.phase = 'end';
+  addLog(next, `${player.name}, ${tile.name}에 랜드마크를 ${cost}만 원에 세웠어요. 통행료 ${cityRent(next, player.position)}만 원!`);
   return next;
 }
 export function endTurn(game: Game): Game {
-  if (game.phase !== 'end' && game.phase !== 'purchase') return game;
+  if (game.phase !== 'end' && game.phase !== 'purchase' && game.phase !== 'upgrade') return game;
   const next = structuredClone(game);
   if (next.extraRoll && !next.players[next.current].bankrupt) {
     addLog(next, `${next.players[next.current].name}, 도착 칸 처리를 마쳤어요. 추가 주사위를 굴려주세요.`);
