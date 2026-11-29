@@ -114,7 +114,7 @@
 .purchase-choice strong { font-size: 15px; }
 .purchase-choice span { font-size: 12px; line-height: 1.6; }
 .purchase-choice:hover:not(:disabled) { border-color: #288b79; background: #eef5ed; }
-.tile.event { background: #f0eafa; border-color: #b9a0d4; }
+.tile.event { background: #e9edef; border-color: #68777d; }
 .event-card { text-align: center; }
 .event-icon { font-size: 56px; }
 .event-card h2 { font-size: 26px; overflow-wrap: anywhere; }
