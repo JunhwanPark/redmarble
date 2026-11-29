@@ -120,7 +120,11 @@
 .event-card h2 { font-size: 26px; overflow-wrap: anywhere; }
 .event-card > p { line-height: 1.9; }
 .rent-amount { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rent-amount > strong { color: #b83f30; font-size: 28px; white-space: nowrap; }
+.rent-amount > strong { font-size: 28px; white-space: nowrap; }
+.amount-income { color: #1765c1; font-weight: 800; }
+.amount-expense { color: #b83f30; font-weight: 800; }
+.amount-neutral { color: #59616b; font-weight: 800; }
+.purchase-choice strong > span { font-size: inherit; }
 .rent-amount small { font-size: 13px; margin-left: 5px; }
 .destination-photo { margin: 12px 0; padding: 12px; background: #f2f2e7; border-radius: 10px; overflow: hidden; }
 .destination-photo img { display: block; width: 100%; height: 220px; max-height: 32dvh; object-fit: contain; object-position: center; border-radius: 6px; }
