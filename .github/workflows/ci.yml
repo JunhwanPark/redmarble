@@ -24,6 +24,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Restore destination photo cache
+        id: photo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .photo-cache
+          key: destination-photos-v2-${{ hashFiles('src/cities.ts', 'src/landmarks.ts', 'src/photos.ts', 'scripts/prepare-photos.mjs') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            destination-photos-v2-${{ hashFiles('src/cities.ts', 'src/landmarks.ts', 'src/photos.ts', 'scripts/prepare-photos.mjs') }}-
+            destination-photos-v2-
+      - name: Prepare photos for static hosting
+        run: npm run prepare:photos
+      - name: Save downloaded photos for the next attempt
+        if: always() && steps.photo-cache.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .photo-cache
+          key: ${{ steps.photo-cache.outputs.cache-primary-key }}
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4

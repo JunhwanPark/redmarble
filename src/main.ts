@@ -1,5 +1,5 @@
 import './style.css';
-import { loadDestinationPhoto } from './photos.ts';
+import { loadPackagedPhoto } from './packaged-photos.ts';
 import { startCountdown } from './countdown.ts';
 import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, landmarkPrice, cityRent, buildLandmark } from './game.ts';
 import type { Game, Tile } from './game.ts';
@@ -130,9 +130,9 @@ async function showDestinationPhoto(tile: Tile) {
     container.innerHTML = `<p>사진을 불러오지 못했어요. 구매는 계속할 수 있어요.</p><a href="https://ko.wikipedia.org/wiki/${encodeURIComponent(tile.landmark ?? tile.name)}" target="_blank" rel="noopener noreferrer">${escape(tile.landmark ?? tile.name)} 알아보기 ↗</a>`;
   };
   container.innerHTML = '<p>명소 사진을 불러오는 중…</p>';
-  const timeout = window.setTimeout(() => request.abort(), 10000);
+  const timeout = window.setTimeout(() => request.abort(), 4000);
   try {
-    const photo = await loadDestinationPhoto(tile.name, tile.landmark, request.signal);
+    const photo = await loadPackagedPhoto(tile.name, tile.landmark, request.signal, import.meta.env.BASE_URL);
     if (photoRequest !== request || !container.isConnected) return;
     if (!photo) { unavailable(); return; }
     container.innerHTML = `<a href="${escape(photo.sourceUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escape(photo.url)}" alt="${escape(photo.title)} 사진" referrerpolicy="no-referrer" decoding="async" /></a><figcaption><strong>${escape(photo.title)}</strong> · ${escape(tile.name)}<br />사진: ${escape(photo.artist)} · <a href="${escape(photo.licenseUrl)}" target="_blank" rel="noopener noreferrer">${escape(photo.license)}</a> · <a href="${escape(photo.sourceUrl)}" target="_blank" rel="noopener noreferrer">출처</a> · <a href="${escape(photo.articleUrl)}" target="_blank" rel="noopener noreferrer">더 알아보기 ↗</a></figcaption>`;

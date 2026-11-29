@@ -10,10 +10,22 @@ export type DestinationPhoto = {
 
 const API = 'https://ko.wikipedia.org/w/api.php';
 const cache = new Map<string, DestinationPhoto>();
-type Page = {
+export type Page = {
   title?: string; fullurl?: string; pageimage?: string;
   imageinfo?: { thumburl?: string; url?: string; descriptionurl?: string; mime?: string; extmetadata?: Record<string, { value?: string }> }[];
 };
+
+export function parseDestinationPhoto(article: Page, file: Page, fallbackTitle: string): DestinationPhoto | null {
+  const info = file.imageinfo?.[0];
+  const meta = info?.extmetadata;
+  const url = trustedUrl(info?.thumburl ?? info?.url, 'wikimedia.org');
+  const sourceUrl = trustedUrl(info?.descriptionurl, 'wikimedia.org') ?? trustedUrl(info?.descriptionurl, 'wikipedia.org');
+  const artist = plain(meta?.Artist?.value ?? meta?.Credit?.value ?? '');
+  const license = plain(meta?.LicenseShortName?.value ?? '');
+  if (!url || !sourceUrl || !artist || !license || !['image/jpeg', 'image/png', 'image/webp'].includes(info?.mime ?? '')) return null;
+  const licenseUrl = trustedUrl(meta?.LicenseUrl?.value, 'creativecommons.org') ?? sourceUrl;
+  return { url, sourceUrl, articleUrl: trustedUrl(article.fullurl, 'wikipedia.org') ?? sourceUrl, title: article.title ?? fallbackTitle, artist, license, licenseUrl };
+}
 
 function plain(value: string): string {
   return value.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
@@ -45,15 +57,8 @@ export async function loadDestinationPhoto(
       const [article] = await pages({ titles: name, redirects: '1', prop: 'pageimages|info', piprop: 'name', pilicense: 'free', inprop: 'url' }, signal, fetcher);
       if (!article?.pageimage) continue;
       const [file] = await pages({ titles: `File:${article.pageimage}`, prop: 'imageinfo', iiprop: 'url|extmetadata|mime', iiurlwidth: '640' }, signal, fetcher);
-      const info = file?.imageinfo?.[0];
-      const meta = info?.extmetadata;
-      const url = trustedUrl(info?.thumburl ?? info?.url, 'wikimedia.org');
-      const sourceUrl = trustedUrl(info?.descriptionurl, 'wikimedia.org') ?? trustedUrl(info?.descriptionurl, 'wikipedia.org');
-      const artist = plain(meta?.Artist?.value ?? meta?.Credit?.value ?? '');
-      const license = plain(meta?.LicenseShortName?.value ?? '');
-      if (!url || !sourceUrl || !artist || !license || !['image/jpeg', 'image/png', 'image/webp'].includes(info?.mime ?? '')) continue;
-      const licenseUrl = trustedUrl(meta?.LicenseUrl?.value, 'creativecommons.org') ?? sourceUrl;
-      const photo = { url, sourceUrl, articleUrl: trustedUrl(article.fullurl, 'wikipedia.org') ?? sourceUrl, title: article.title ?? name, artist, license, licenseUrl };
+      const photo = file ? parseDestinationPhoto(article, file, name) : null;
+      if (!photo) continue;
       cache.set(key, photo);
       return photo;
     } catch (error) {
