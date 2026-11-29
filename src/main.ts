@@ -103,12 +103,16 @@ function render() {
     document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; game = endTurn(game!); render(); });
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
   }
-  if (game?.phase === 'end' && !game.extraRoll && !moving) {
+  if (game?.phase === 'end' && !moving) {
     const expectedGame = game;
     const button = root.querySelector<HTMLButtonElement>('#next')!;
     cancelHandoff = startCountdown({
       canTick: () => game === expectedGame && !moving && !document.hidden && !root.querySelector('dialog[open]'),
-      onTick: remaining => { button.textContent = `기기 전달 · ${remaining}초 후 다음 차례 →`; },
+      onTick: remaining => {
+        button.textContent = expectedGame.extraRoll
+          ? `도착 처리 완료 · ${remaining}초 후 추가 주사위 준비 →`
+          : `기기 전달 · ${remaining}초 후 다음 차례 →`;
+      },
       onComplete: () => {
         if (game !== expectedGame || game.phase !== 'end' || moving) return;
         game = endTurn(game);

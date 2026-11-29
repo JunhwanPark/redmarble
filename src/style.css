@@ -82,7 +82,11 @@
 .tile.edge-2 > .landmark-badge { top: calc(100% + 5px); left: 50%; transform: translateX(-50%); }
 .tile.edge-3 > .landmark-badge { right: calc(100% + 5px); top: 50%; transform: translateY(-50%); }
 @media (max-width: 767px) {
-  .tile > .landmark-badge { font-size: 9px; }
+  .tile > .landmark-badge { width: 14px; height: 14px; font-size: 9px; }
+  .tile.edge-0 > .landmark-badge { bottom: 100%; }
+  .tile.edge-1 > .landmark-badge { left: 100%; }
+  .tile.edge-2 > .landmark-badge { top: 100%; }
+  .tile.edge-3 > .landmark-badge { right: 100%; }
 }
 .play-panel .turn-actions > .primary { background: var(--turn-color); box-shadow: 0 4px 0 color-mix(in srgb, var(--turn-color) 75%, black); }
 .play-panel .turn-actions > .primary:hover { background: color-mix(in srgb, var(--turn-color) 88%, black); }
