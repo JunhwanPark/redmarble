@@ -71,20 +71,38 @@ async function throwDice() {
   if (moving || !game || game.phase !== 'roll') return;
   const before = game;
   const result = roll(before, [randomDie(), randomDie()]);
-  if (!result.movement.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     game = result;
     render();
     return;
   }
   moving = true;
   game = structuredClone(before);
-  game.dice = result.dice;
   game.extraRoll = false;
   render();
   root.querySelectorAll<HTMLButtonElement>('button').forEach(button => { button.disabled = true; });
   const primary = root.querySelector<HTMLButtonElement>('[data-primary-action]');
-  if (primary) primary.textContent = '이동 중…';
+  if (primary) primary.textContent = '주사위 굴리는 중…';
   try {
+    const display = root.querySelector<HTMLElement>('.dice-result')!;
+    display.classList.add('rolling');
+    display.setAttribute('role', 'img');
+    display.setAttribute('aria-label', '주사위를 굴리는 중');
+    display.querySelector('.double-label')!.textContent = '주사위를 굴리는 중…';
+    for (let frame = 0; frame < 10; frame++) {
+      const preview = [randomDie(), randomDie()];
+      display.querySelectorAll('.die').forEach((die, index) => {
+        die.querySelector('.die-face')!.textContent = ['⚀','⚁','⚂','⚃','⚄','⚅'][preview[index] - 1];
+        die.querySelector('strong')!.textContent = String(preview[index]);
+      });
+      display.querySelector('.dice-total strong')!.textContent = String(preview[0] + preview[1]);
+      await new Promise(resolve => window.setTimeout(resolve, 45 + frame * 7));
+    }
+    // Preview values are visual only; resolve the game with the final roll once.
+    game.dice = result.dice;
+    display.outerHTML = diceDisplay({ ...game, extraRoll: result.extraRoll });
+    await new Promise(resolve => window.setTimeout(resolve, 280));
+    if (primary) primary.textContent = result.movement.length ? '이동 중…' : '결과 확인 중…';
     for (const position of result.movement) {
       await new Promise(resolve => window.setTimeout(resolve, 180));
       game.players[before.current].position = position;

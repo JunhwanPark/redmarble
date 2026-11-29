@@ -50,6 +50,13 @@
 .compact .dice-total { margin-top: 7px; font-size: 11px; }
 .compact .dice-total strong { font-size: 22px; }
 .compact .double-label { font-size: 10px; }
+.rolling .die { animation: dice-tumble 160ms ease-in-out infinite alternate; }
+.rolling .die:nth-child(3) { animation-delay: -80ms; }
+@keyframes dice-tumble {
+  from { transform: translateY(-3px) rotate(-9deg); }
+  to { transform: translateY(3px) rotate(9deg); }
+}
+@media (prefers-reduced-motion: reduce) { .rolling .die { animation: none; } }
 
 /* Give the amount and traveler tokens separate rows, even with four tokens. */
 .tile {
