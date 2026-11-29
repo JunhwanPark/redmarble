@@ -85,11 +85,6 @@ function render() {
     dialog.addEventListener('cancel', event => { event.preventDefault(); pay(); });
     dialog.showModal();
     void showDestinationPhoto(tile);
-    cancelHandoff = startCountdown({
-      canTick: () => game === expectedGame && !moving && !document.hidden && dialog.open,
-      onTick: remaining => { dialog.querySelector('#pay-rent')!.textContent = `${remaining}초 후 지불 · 지금 확인`; },
-      onComplete: pay,
-    });
   }
   if (game?.phase === 'purchase' && !moving) {
     const player = game.players[game.current];
