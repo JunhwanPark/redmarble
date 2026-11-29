@@ -80,11 +80,12 @@ export type Game = {
   eventDeck: EventCard[];
   usedEvents: string[];
   activeEvent: EventCard | null;
+  pendingRent: { position: number; owner: number; amount: number; fullRent: number } | null;
   extraRoll: boolean;
   travelFund: number;
   movement: number[];
   players: Player[]; owners: Record<number, number>; current: number;
-  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
+  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = 10, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
@@ -98,7 +99,7 @@ export function createGame(names: string[], boardSide: BoardSide = 10, random: (
     boardTiles[position] = { name: '이벤트', icon: '🃏', price: 0, rent: 0, group: 'event' };
   }
   const eventDeck = shuffledEvents(random);
-  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: STARTING_MONEY, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 3,000만 원으로 여행을 시작해요.'], turns: 1 };
+  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: STARTING_MONEY, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 3,000만 원으로 여행을 시작해요.'], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[], random: () => number = Math.random): Game {
@@ -143,10 +144,10 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
   if (tile.price && owner === undefined && player.money >= tile.price) next.phase = 'purchase';
   else if (tile.price && owner === next.current && !next.landmarks[player.position] && player.money >= landmarkPrice(tile)) next.phase = 'upgrade';
   else if (owner !== undefined && owner !== next.current) {
-    const payment = Math.min(player.money, cityRent(next, player.position));
-    player.money -= payment;
-    next.players[owner].money += payment;
-    addLog(next, `${next.players[owner].name}에게 통행료 ${payment}만 원을 냈어요.`);
+    const fullRent = cityRent(next, player.position);
+    next.pendingRent = { position: player.position, owner, amount: Math.min(player.money, fullRent), fullRent };
+    next.phase = 'rent';
+    return next;
   } else if (player.position === cornerInterval) {
     player.islandTurns = 3;
     next.extraRoll = false;
@@ -246,6 +247,20 @@ export function buy(game: Game, withLandmark = false): Game {
   if (withLandmark) next.landmarks[player.position] = true;
   next.phase = 'end';
   addLog(next, `${player.name}, ${tile.name}${withLandmark ? ` 도시와 ${tile.landmark}` : ''}를 ${cost}만 원에 구매했어요.`);
+  return next;
+}
+export function settleRent(game: Game): Game {
+  if (game.phase !== 'rent' || !game.pendingRent) return game;
+  const { position, owner, amount } = game.pendingRent;
+  if (game.players[game.current].position !== position || game.owners[position] !== owner || owner === game.current) return game;
+  const next = structuredClone(game);
+  const payment = Math.min(next.players[next.current].money, amount);
+  next.players[next.current].money -= payment;
+  next.players[owner].money += payment;
+  next.pendingRent = null;
+  next.phase = 'end';
+  addLog(next, `${next.players[owner].name}에게 ${next.boardTiles[position].name} 통행료 ${payment}만 원을 냈어요.`);
+  resolveBankruptcy(next);
   return next;
 }
 export function declinePurchase(game: Game): Game {

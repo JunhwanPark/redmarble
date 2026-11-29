@@ -1,3 +1,4 @@
+import { settleRent } from '../src/game.ts';
 import { createGame } from './fixtures.mjs';
 import { declinePurchase } from '../src/game.ts';
 import { test } from 'node:test';
@@ -38,7 +39,7 @@ for (const side of [6, 10]) {
     assert.ok(purchased.log[0].includes(tile.landmark));
     assert.equal(cityRent(purchased, 3), tile.rent * 3);
     assert.equal(arrived.landmarks[3], undefined);
-    const paid = roll(endTurn(purchased), [1,2]);
+    const paid = settleRent(roll(endTurn(purchased), [1,2]));
     assert.equal(paid.players[1].money, 3000 - tile.rent * 3);
     assert.equal(paid.players[0].money, purchased.players[0].money + tile.rent * 3);
     assert.equal(buy(purchased, true), purchased);
@@ -102,7 +103,7 @@ test('더블 후 건설을 마쳐야 추가 굴리기를 준비하고 탈락하�
   ready.players[0].money = 10;
   ready.owners[3] = 1;
   ready.landmarks[3] = true;
-  const lost = roll(ready, [1,2]);
+  const lost = settleRent(roll(ready, [1,2]));
   assert.equal(lost.players[0].money, 0);
   assert.equal(lost.players[0].bankrupt, true);
   assert.equal(lost.owners[2], undefined);

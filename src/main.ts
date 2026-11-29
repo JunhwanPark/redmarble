@@ -2,7 +2,7 @@ import './style.css';
 import { interpolateBalance } from './balances.ts';
 import { loadPackagedPhoto } from './packaged-photos.ts';
 import { startCountdown } from './countdown.ts';
-import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase } from './game.ts';
+import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase, settleRent } from './game.ts';
 import type { Game, Tile } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
@@ -68,6 +68,28 @@ function render() {
     dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.querySelector('#resolve-event')!.addEventListener('click', () => { game = resolveEvent(game!); render(); });
     dialog.showModal();
+  }
+  if (game?.phase === 'rent' && game.pendingRent && !moving) {
+    const expectedGame = game;
+    const rent = game.pendingRent;
+    const tile = game.boardTiles[rent.position];
+    const owner = game.players[rent.owner];
+    root.insertAdjacentHTML('beforeend', `<dialog id="rent-notice" aria-labelledby="rent-title"><h2 id="rent-title">${tile.icon} ${escape(tile.name)} 도착</h2><p>${escape(tile.country ?? '')} · 대표 명소: ${escape(tile.landmark ?? tile.name)}</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>도시 사진을 불러오는 중…</p></figure><p>${escape(owner.name)}의 도시${game.landmarks[rent.position] ? ' · 명소가 있어 통행료 3배' : ''}</p><p class="rent-amount">지불할 통행료 <strong>${money(rent.amount)}<small>만 원</small></strong></p>${rent.amount < rent.fullRent ? `<p class="muted">기본 청구액 ${money(rent.fullRent)}만 원 중 보유 잔액만큼 지불합니다.</p>` : ''}<button class="primary" id="pay-rent" autofocus>확인하고 지불</button></dialog>`);
+    const dialog = root.querySelector<HTMLDialogElement>('#rent-notice')!;
+    const pay = () => {
+      if (game !== expectedGame || moving) return;
+      game = settleRent(game);
+      render();
+    };
+    dialog.querySelector('#pay-rent')!.addEventListener('click', pay);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); pay(); });
+    dialog.showModal();
+    void showDestinationPhoto(tile);
+    cancelHandoff = startCountdown({
+      canTick: () => game === expectedGame && !moving && !document.hidden && dialog.open,
+      onTick: remaining => { dialog.querySelector('#pay-rent')!.textContent = `${remaining}초 후 지불 · 지금 확인`; },
+      onComplete: pay,
+    });
   }
   if (game?.phase === 'purchase' && !moving) {
     const player = game.players[game.current];
@@ -270,7 +292,9 @@ function playPanel(state: Game) {
   const tile = state.boardTiles[current.position];
   const winner = state.players.find(p => !p.bankrupt)!;
   const investing = state.phase === 'purchase' || state.phase === 'upgrade';
-  const action = state.phase === 'event'
+  const action = state.phase === 'rent'
+    ? '<button class="primary" disabled>통행료 확인 중…</button>'
+    : state.phase === 'event'
     ? '<button class="primary" disabled>이벤트 카드 확인 중…</button>'
     : state.phase === 'purchase'
     ? '<button class="primary" disabled>구매 선택 중…</button>'
