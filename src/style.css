@@ -12,6 +12,7 @@
 .tile small { font-size: 8px; }
 .tile.special small { display: none; }
 .tile.special:first-child small { display: block; }
+.tile.special.has-amount small { display: block; font-weight: 700; color: #45644c; }
 .scroll-hint { color: #7f867e; text-align: center; font-size: 10px; line-height: 1.6; margin: 4px 0 0; }
 @media (min-width: 1051px) { .game-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; } }
 @media (max-width: 1050px) { .game-layout { grid-template-columns: minmax(0, 1fr); } }

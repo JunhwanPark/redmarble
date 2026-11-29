@@ -3,46 +3,47 @@ export const BOARD_SIDE = 10;
 export const CORNER_INTERVAL = BOARD_SIDE - 1;
 export type BoardSide = 5 | 10;
 export const WIDE_BOARD_MIN_WIDTH = 768;
+export const TRAVEL_FUND_FEE = 100;
 export function boardSideForWidth(width: number): BoardSide {
   return width >= WIDE_BOARD_MIN_WIDTH ? 10 : 5;
 }
 export const tiles: Tile[] = [
   { name: '출발', icon: '⚑', price: 0, rent: 0, group: 'special' },
-  { name: '서울', icon: '♜', price: 120, rent: 30, group: 'mint' },
-  { name: '타이베이', icon: '♧', price: 140, rent: 40, group: 'mint' },
-  { name: '도쿄', icon: '♜', price: 180, rent: 50, group: 'mint' },
-  { name: '마닐라', icon: '♧', price: 190, rent: 55, group: 'mint' },
-  { name: '싱가포르', icon: '♜', price: 200, rent: 60, group: 'mint' },
-  { name: '방콕', icon: '♧', price: 210, rent: 65, group: 'mint' },
-  { name: '하노이', icon: '♜', price: 220, rent: 70, group: 'mint' },
-  { name: '자카르타', icon: '♧', price: 230, rent: 75, group: 'mint' },
-  { name: '쉼표 섬', icon: '☀', price: 0, rent: 0, group: 'special' },
-  { name: '시드니', icon: '♧', price: 200, rent: 60, group: 'gold' },
-  { name: '두바이', icon: '♜', price: 220, rent: 70, group: 'gold' },
-  { name: '카이로', icon: '△', price: 240, rent: 80, group: 'gold' },
-  { name: '이스탄불', icon: '♜', price: 250, rent: 85, group: 'gold' },
-  { name: '아테네', icon: '♧', price: 260, rent: 90, group: 'gold' },
-  { name: '델리', icon: '♜', price: 270, rent: 95, group: 'gold' },
-  { name: '뭄바이', icon: '♧', price: 280, rent: 100, group: 'gold' },
-  { name: '멜버른', icon: '♜', price: 290, rent: 105, group: 'gold' },
+  { name: '서울', icon: '🇰🇷', price: 120, rent: 30, group: 'mint' },
+  { name: '타이베이', icon: '🇹🇼', price: 140, rent: 40, group: 'mint' },
+  { name: '도쿄', icon: '🇯🇵', price: 180, rent: 50, group: 'mint' },
+  { name: '마닐라', icon: '🇵🇭', price: 190, rent: 55, group: 'mint' },
+  { name: '싱가포르', icon: '🇸🇬', price: 200, rent: 60, group: 'mint' },
+  { name: '방콕', icon: '🇹🇭', price: 210, rent: 65, group: 'mint' },
+  { name: '하노이', icon: '🇻🇳', price: 220, rent: 70, group: 'mint' },
+  { name: '자카르타', icon: '🇮🇩', price: 230, rent: 75, group: 'mint' },
+  { name: '무인도', icon: '☀', price: 0, rent: 0, group: 'special' },
+  { name: '시드니', icon: '🇦🇺', price: 200, rent: 60, group: 'gold' },
+  { name: '두바이', icon: '🇦🇪', price: 220, rent: 70, group: 'gold' },
+  { name: '카이로', icon: '🇪🇬', price: 240, rent: 80, group: 'gold' },
+  { name: '이스탄불', icon: '🇹🇷', price: 250, rent: 85, group: 'gold' },
+  { name: '아테네', icon: '🇬🇷', price: 260, rent: 90, group: 'gold' },
+  { name: '델리', icon: '🇮🇳', price: 270, rent: 95, group: 'gold' },
+  { name: '뭄바이', icon: '🇮🇳', price: 280, rent: 100, group: 'gold' },
+  { name: '멜버른', icon: '🇦🇺', price: 290, rent: 105, group: 'gold' },
   { name: '여행 선물', icon: '✦', price: 0, rent: 0, group: 'special' },
-  { name: '로마', icon: '♜', price: 260, rent: 90, group: 'rose' },
-  { name: '파리', icon: '♧', price: 280, rent: 100, group: 'rose' },
-  { name: '런던', icon: '♜', price: 300, rent: 110, group: 'rose' },
-  { name: '베를린', icon: '♧', price: 310, rent: 115, group: 'rose' },
-  { name: '마드리드', icon: '♜', price: 320, rent: 120, group: 'rose' },
-  { name: '리스본', icon: '♧', price: 330, rent: 125, group: 'rose' },
-  { name: '프라하', icon: '♜', price: 340, rent: 130, group: 'rose' },
-  { name: '암스테르담', icon: '♧', price: 350, rent: 135, group: 'rose' },
+  { name: '로마', icon: '🇮🇹', price: 260, rent: 90, group: 'rose' },
+  { name: '파리', icon: '🇫🇷', price: 280, rent: 100, group: 'rose' },
+  { name: '런던', icon: '🇬🇧', price: 300, rent: 110, group: 'rose' },
+  { name: '베를린', icon: '🇩🇪', price: 310, rent: 115, group: 'rose' },
+  { name: '마드리드', icon: '🇪🇸', price: 320, rent: 120, group: 'rose' },
+  { name: '리스본', icon: '🇵🇹', price: 330, rent: 125, group: 'rose' },
+  { name: '프라하', icon: '🇨🇿', price: 340, rent: 130, group: 'rose' },
+  { name: '암스테르담', icon: '🇳🇱', price: 350, rent: 135, group: 'rose' },
   { name: '여행 기금', icon: '♡', price: 0, rent: 0, group: 'special' },
-  { name: '뉴욕', icon: '♜', price: 320, rent: 120, group: 'blue' },
-  { name: '밴쿠버', icon: '♧', price: 340, rent: 130, group: 'blue' },
-  { name: '하와이', icon: '☀', price: 360, rent: 140, group: 'blue' },
-  { name: '로스앤젤레스', icon: '♜', price: 370, rent: 145, group: 'blue' },
-  { name: '샌프란시스코', icon: '♧', price: 380, rent: 150, group: 'blue' },
-  { name: '토론토', icon: '♜', price: 390, rent: 155, group: 'blue' },
-  { name: '리우', icon: '♧', price: 400, rent: 160, group: 'blue' },
-  { name: '부에노스아이레스', icon: '♜', price: 410, rent: 165, group: 'blue' },
+  { name: '뉴욕', icon: '🇺🇸', price: 320, rent: 120, group: 'blue' },
+  { name: '밴쿠버', icon: '🇨🇦', price: 340, rent: 130, group: 'blue' },
+  { name: '하와이', icon: '🇺🇸', price: 360, rent: 140, group: 'blue' },
+  { name: '로스앤젤레스', icon: '🇺🇸', price: 370, rent: 145, group: 'blue' },
+  { name: '샌프란시스코', icon: '🇺🇸', price: 380, rent: 150, group: 'blue' },
+  { name: '토론토', icon: '🇨🇦', price: 390, rent: 155, group: 'blue' },
+  { name: '리우', icon: '🇧🇷', price: 400, rent: 160, group: 'blue' },
+  { name: '부에노스아이레스', icon: '🇦🇷', price: 410, rent: 165, group: 'blue' },
 ];
 // Start at bottom right, then move left, up, right, and down.
 export function getBoardTiles(side: BoardSide): Tile[] {
@@ -64,13 +65,14 @@ export type Player = { name: string; money: number; position: number; bankrupt: 
 export type Game = {
   readonly boardSide: BoardSide;
   extraRoll: boolean;
+  travelFund: number;
   players: Player[]; owners: Record<number, number>; current: number;
   phase: 'roll' | 'purchase' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = 10): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
   if (boardSide !== 5 && boardSide !== 10) throw new Error('지원하지 않는 보드 크기입니다.');
-  return { boardSide, extraRoll: false, players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
+  return { boardSide, extraRoll: false, travelFund: 0, players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: 1500, position: 0, bankrupt: false })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 1,500만 원으로 여행을 시작해요.'], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[]): Game {
@@ -95,8 +97,17 @@ export function roll(game: Game, dice: number[]): Game {
     player.money -= payment;
     next.players[owner].money += payment;
     addLog(next, `${next.players[owner].name}에게 통행료 ${payment}만 원을 냈어요.`);
-  } else if (player.position === cornerInterval * 2) { player.money += 150; addLog(next, '여행 선물로 150만 원을 받았어요!'); }
-  else if (player.position === cornerInterval * 3) { const payment = Math.min(player.money, 100); player.money -= payment; addLog(next, `여행 기금 ${payment}만 원을 냈어요.`); }
+  } else if (player.position === cornerInterval * 2) {
+    const gift = next.travelFund;
+    player.money += gift;
+    next.travelFund = 0;
+    addLog(next, gift ? `여행 선물로 적립된 기금 ${gift}만 원을 받았어요!` : '여행 선물에 아직 적립된 기금이 없어요.');
+  } else if (player.position === cornerInterval * 3) {
+    const payment = Math.min(player.money, TRAVEL_FUND_FEE);
+    player.money -= payment;
+    next.travelFund += payment;
+    addLog(next, `여행 기금 ${payment}만 원을 냈어요. 누적 ${next.travelFund}만 원!`);
+  }
   if (player.money === 0) {
     next.extraRoll = false;
     player.bankrupt = true;

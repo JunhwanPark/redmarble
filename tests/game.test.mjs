@@ -12,7 +12,7 @@ test('화면 너비 768px 경계에서 작은 판과 큰 판을 선택한다', (
 test('작은 판은 기존 도시 12개와 코너 4개로 연결한다', () => {
   const compact = getBoardTiles(5);
   assert.equal(compact.length, 16);
-  assert.deepEqual(compact.map(t => t.name), ['출발','서울','타이베이','도쿄','쉼표 섬','시드니','두바이','카이로','여행 선물','로마','파리','런던','여행 기금','뉴욕','밴쿠버','하와이']);
+  assert.deepEqual(compact.map(t => t.name), ['출발','서울','타이베이','도쿄','무인도','시드니','두바이','카이로','여행 선물','로마','파리','런던','여행 기금','뉴욕','밴쿠버','하와이']);
   const positions = getBoardPositions(5);
   assert.equal(new Set(positions.map(p => p.join(','))).size, 16);
   positions.forEach(([row, column], index) => {
@@ -23,6 +23,29 @@ test('작은 판은 기존 도시 12개와 코너 4개로 연결한다', () => {
 });
 
 for (const side of [5, 10]) {
+  test(`${side}칸 판에서 실제 납부액만 적립하고 선물 수령 후 초기화한다`, () => {
+    const game = createGame(['가','나','다'], side);
+    assert.equal(game.travelFund, 0);
+    game.players[0].money = 25;
+    game.players[0].position = (side - 1) * 3 - 3;
+    const first = roll(game, [1,2]);
+    assert.equal(first.travelFund, 25);
+    assert.equal(first.players[0].money, 0);
+    assert.equal(first.players[0].bankrupt, true);
+    assert.equal(game.travelFund, 0);
+    const ready = endTurn(first);
+    ready.players[1].position = (side - 1) * 3 - 3;
+    const second = roll(ready, [1,2]);
+    assert.equal(second.travelFund, 125);
+    assert.equal(second.players[1].money, 1400);
+    const recipient = endTurn(second);
+    recipient.players[2].position = (side - 1) * 2 - 3;
+    const gift = roll(recipient, [1,2]);
+    assert.equal(gift.players[2].money, 1625);
+    assert.equal(gift.travelFund, 0);
+    assert.equal(second.travelFund, 125);
+    assert.equal(createGame(['가','나'], side).travelFund, 0);
+  });
   test(`${side}칸 판의 출발 지원금과 두 이벤트 위치`, () => {
     const game = createGame(['가','나'], side);
     game.players[0].position = getBoardTiles(side).length - 1;
@@ -30,7 +53,7 @@ for (const side of [5, 10]) {
     assert.equal(passed.players[0].position, 2);
     assert.equal(passed.players[0].money, 1520);
     game.players[0].position = (side - 1) * 2 - 2;
-    assert.equal(roll(game, [1,1]).players[0].money, 1650);
+    assert.equal(roll(game, [1,1]).players[0].money, 1500);
     game.players[0].position = (side - 1) * 3 - 2;
     assert.equal(roll(game, [1,1]).players[0].money, 1400);
   });
@@ -89,7 +112,7 @@ test('출발점 통과, 선물, 기금', () => {
   assert.equal(passed.players[0].money, 1520);
   assert.equal(passed.players[0].position, 2);
   game.players[0].position = CORNER_INTERVAL * 2 - 8;
-  assert.equal(roll(game, [4,4]).players[0].money, 1650);
+  assert.equal(roll(game, [4,4]).players[0].money, 1500);
   game.players[0].position = CORNER_INTERVAL * 3 - 12;
   assert.equal(roll(game, [6,6]).players[0].money, 1400);
 });
