@@ -143,14 +143,16 @@ export function roll(game: Game, dice: number[]): Game {
   if (player.money === 0) {
     next.extraRoll = false;
     player.bankrupt = true;
-    for (const [position, id] of Object.entries(next.owners)) if (id === next.current) {
-      delete next.owners[Number(position)];
-      delete next.landmarks[Number(position)];
-    }
-    addLog(next, `${player.name}의 여행이 끝났어요. 소유 도시는 다시 구매할 수 있어요.`);
     if (next.players.filter(p => !p.bankrupt).length === 1) {
       next.phase = 'finished';
+      addLog(next, `${player.name}의 여행이 끝났어요. 최종 도시와 명소는 리뷰를 위해 남겨둡니다.`);
       addLog(next, `🏆 ${next.players.find(p => !p.bankrupt)!.name} 우승! 축하합니다!`);
+    } else {
+      for (const [position, id] of Object.entries(next.owners)) if (id === next.current) {
+        delete next.owners[Number(position)];
+        delete next.landmarks[Number(position)];
+      }
+      addLog(next, `${player.name}의 여행이 끝났어요. 소유 도시는 다시 구매할 수 있어요.`);
     }
   }
   if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');

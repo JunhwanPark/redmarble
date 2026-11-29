@@ -268,17 +268,22 @@ test('중복 입력, 잘못된 주사위와 구매 건너뛰기', () => {
   game.players[0].money = 100;
   assert.equal(roll(game, [1,1]).phase, 'end');
 });
-test('부족한 잔액의 통행료 정산, 도시 반납과 승리', () => {
+test('최종 탈락 시 통행료를 정산하고 도시·명소를 리뷰용으로 보존한다', () => {
   const game = createGame(['가','나']);
   game.players[0].money = 10;
   game.owners[2] = 1;
   game.owners[3] = 0;
+  game.landmarks[3] = true;
   const next = roll(game, [1,1]);
   assert.equal(next.players[0].money, 0);
   assert.equal(next.players[1].money, 3010);
   assert.equal(next.players[0].bankrupt, true);
-  assert.equal(next.owners[3], undefined);
+  assert.equal(next.owners[3], 0);
+  assert.equal(next.landmarks[3], true);
   assert.equal(next.phase, 'finished');
+  assert.equal(endTurn(next), next);
+  assert.equal(roll(next, [1,2]), next);
+  assert.deepEqual(createGame(['가','나']).owners, {});
 });
 test('탈락자 차례를 건너뛴다', () => {
   const game = createGame(['가','나','다']);
