@@ -5,6 +5,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { roll, buy, endTurn, buildLandmark, landmarkPrice, cityRent, STARTING_MONEY } from '../src/game.ts';
 
+test('명소 추가 구매를 거절해도 도시·잔액과 더블 추가 기회는 유지한다', () => {
+  const game = createGame(['가', '나'], 6);
+  game.owners[2] = 0;
+  const arrived = roll(game, [1, 1]);
+  assert.equal(arrived.phase, 'upgrade');
+  const declined = declinePurchase(arrived);
+  assert.equal(declined.phase, 'end');
+  assert.deepEqual(declined.owners, arrived.owners);
+  assert.deepEqual(declined.landmarks, {});
+  assert.equal(declined.players[0].money, arrived.players[0].money);
+  assert.equal(endTurn(declined).current, 0);
+  assert.equal(arrived.phase, 'upgrade');
+});
+
 test('시작 자금은 3000만 원이며 도시 가격에 따라 랜드마크 가격이 달라진다', () => {
   const game = createGame(['가', '나']);
   assert.equal(STARTING_MONEY, 3000);

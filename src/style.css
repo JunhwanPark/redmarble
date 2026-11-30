@@ -162,6 +162,8 @@ dialog[open].closing::backdrop { animation: card-backdrop-disappear 160ms ease-i
 .purchase-choice strong { font-size: 15px; }
 .purchase-choice span { font-size: 12px; line-height: 1.6; }
 .purchase-choice:hover:not(:disabled) { border-color: #288b79; background: #eef5ed; }
+.purchase-shortcuts { margin: 14px 0 0; text-align: center; color: var(--muted); font-size: 11px; }
+@media (hover: none) and (pointer: coarse) { .purchase-shortcuts { display: none; } }
 .tile.event { background: #e9edef; border-color: #68777d; }
 .event-card { text-align: center; }
 .event-icon { font-size: 56px; }

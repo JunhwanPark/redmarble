@@ -283,11 +283,12 @@ export function settleRent(game: Game): Game {
   return next;
 }
 export function declinePurchase(game: Game): Game {
-  if (game.phase !== 'purchase') return game;
+  if (game.phase !== 'purchase' && game.phase !== 'upgrade') return game;
   const next = structuredClone(game);
   next.phase = 'end';
   const player = next.players[next.current];
-  addLog(next, `${player.name}, ${next.boardTiles[player.position].name}은 구매하지 않고 지나가요.`);
+  const destination = next.boardTiles[player.position];
+  addLog(next, `${player.name}, ${game.phase === 'upgrade' ? destination.landmark ?? destination.name : destination.name}은 구매하지 않고 지나가요.`);
   return next;
 }
 export function buildLandmark(game: Game): Game {
