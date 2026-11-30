@@ -205,6 +205,21 @@ dialog[open].closing::backdrop { animation: card-backdrop-disappear 160ms ease-i
 .destination-photo > p { padding: 0; margin: 0 0 8px; font-size: 12px; }
 .destination-photo > a { display: block; padding: 0; font-size: 11px; }
 @media (max-width: 767px) { .destination-photo img { height: 190px; } }
+@media (min-width: 768px) {
+  dialog { max-height: calc(100dvh - 40px); padding: 20px; }
+  #purchase-options, #rent-notice { max-width: 520px; }
+  dialog h2 { margin: 0 0 8px; }
+  dialog > p { margin: 8px 0; }
+  dialog .purchase-choice { min-height: 44px; padding: 10px 12px; margin: 8px 0; gap: 4px; }
+  dialog .purchase-choice strong { font-size: 14px; }
+  dialog .purchase-choice > span { font-size: 11px; line-height: 1.45; }
+  dialog > .secondary, dialog > .primary { min-height: 40px; padding: 10px 12px; margin-top: 8px; }
+  dialog .purchase-shortcuts { margin: 8px 0 0; }
+  .destination-photo { margin: 10px 0; padding: 8px; }
+  .destination-photo > a:first-child { display: flex; justify-content: center; }
+  .destination-photo img { width: auto; height: auto; max-width: 100%; max-height: clamp(80px, calc(100dvh - 480px), 200px); }
+  .destination-photo figcaption { padding-top: 6px; font-size: 9px; line-height: 1.45; }
+}
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 }
