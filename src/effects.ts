@@ -34,7 +34,7 @@ export class GameEffects {
   }
   playSound(kind: string) {
     if (!this.sound || !this.audio || this.audio.state !== 'running' || document.hidden) return;
-    const notes = kind === 'victory' ? [523, 659, 784, 1047] : kind === 'island' ? [330, 220] : kind === 'rent' ? [660, 440] : [523, 784];
+    const notes = kind === 'victory' ? [523, 659, 784, 1047] : kind === 'land' ? [180, 110] : kind === 'island' ? [330, 220] : kind === 'rent' ? [660, 440] : [523, 784];
     try {
       notes.forEach((frequency, i) => {
         const oscillator = this.audio!.createOscillator();

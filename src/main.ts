@@ -364,6 +364,7 @@ async function throwDice() {
   try {
     const display = root.querySelector<HTMLElement>('.dice-result')!;
     display.classList.add('rolling');
+    display.classList.toggle('roll-light', effects.light);
     display.setAttribute('role', 'img');
     display.setAttribute('aria-label', '주사위를 굴리는 중');
     display.querySelector('.double-label')!.textContent = '주사위를 굴리는 중…';
@@ -381,6 +382,10 @@ async function throwDice() {
     const isDouble = result.dice[0] === result.dice[1];
     if (isDouble) effects.playSound('double');
     display.outerHTML = diceDisplay({ ...game, extraRoll: result.extraRoll }, isDouble);
+    const settledDice = root.querySelector<HTMLElement>('.dice-result')!;
+    settledDice.classList.add('dice-settling');
+    settledDice.classList.toggle('roll-light', effects.light);
+    if (!isDouble) effects.playSound('land');
     await new Promise(resolve => window.setTimeout(resolve, isDouble ? 700 : 280));
     if (primary) primary.textContent = result.movement.length ? '이동 중…' : '결과 확인 중…';
     for (const position of result.movement) {
