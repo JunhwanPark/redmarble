@@ -1,4 +1,8 @@
 import './style.css';
+import './effects.css';
+import { GameEffects } from './effects.ts';
+import type { EffectLevel } from './effects.ts';
+import { getGameEffects } from './effect-events.ts';
 import { getIslandNotice } from './island-notice.ts';
 import { interpolateBalance } from './balances.ts';
 import { loadPackagedPhoto } from './packaged-photos.ts';
@@ -7,6 +11,10 @@ import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, board
 import type { Game, Tile } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
+const effects = new GameEffects();
+document.addEventListener('pointerdown', () => effects.unlock(), { passive: true });
+document.addEventListener('keydown', () => effects.unlock());
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => effects.sync());
 let game: Game | null = null;
 let playerCount = 2;
 let historyExpanded = false;
@@ -32,7 +40,7 @@ function dismissDialog(dialog: HTMLDialogElement, afterClose: () => void = () =>
     dialog.inert = false;
     afterClose();
   };
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!effects.motionEnabled) {
     finish();
     return;
   }
@@ -52,8 +60,13 @@ function dismissDialog(dialog: HTMLDialogElement, afterClose: () => void = () =>
   const timeout = window.setTimeout(complete, 220);
   dialog.addEventListener('animationend', onEnd);
 }
+function updateGame(next: Game, before = game, skipBonus = false) {
+  game = next;
+  render();
+  if (before) effects.play(getGameEffects(before, next, skipBonus));
+}
 function header() {
-  return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark" aria-hidden="true">🎲</span> redmarble<span class="brand-dot">.</span></a><button class="quiet" id="rules">게임 방법 <span>↗</span></button></header>`;
+  return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark" aria-hidden="true">🎲</span> redmarble<span class="brand-dot">.</span></a><div class="header-controls"><button class="quiet" id="effect-settings-button" aria-label="연출과 효과음 설정">✨ 연출</button><button class="quiet" id="rules">게임 방법 <span>↗</span></button></div></header><dialog id="effect-settings" aria-labelledby="effect-settings-title"><h2 id="effect-settings-title">연출 설정</h2><label class="effect-setting">연출 강도<select id="effect-level">${(['auto', 'light', 'full', 'off'] as const).map((level, i) => `<option value="${level}" ${effects.level === level ? 'selected' : ''}>${['자동 · 모바일은 가볍게', '가볍게', '화려하게', '끄기'][i]}</option>`).join('')}</select></label><label class="effect-setting">효과음<input id="effect-sound" type="checkbox" ${effects.sound ? 'checked' : ''} /></label><p class="muted">설정은 이 기기에 저장됩니다. 기기의 동작 줄이기 설정을 우선합니다.</p><button class="primary" id="close-effect-settings">완료</button></dialog>`;
 }
 function diceDisplay(state: Game | null, celebrateDouble = false) {
   const dice = state?.dice ?? [1, 1];
@@ -66,8 +79,8 @@ function board(state: Game | null) {
   return `<div class="board ${side < 10 ? 'compact' : 'expanded'}" style="--board-side:${side}" aria-label="${tiles.length}칸 여행 보드">${tiles.map((tile, i) => {
     const owner = state?.owners[i];
     const currentLocation = state?.phase === 'roll' && !moving && !state.players[state.current].bankrupt && state.players[state.current].position === i;
-    const present = state?.players.map((p, id) => p.position === i && !p.bankrupt ? `<span class="token" style="--player:${colors[id]}" title="${escape(p.name)}">${id + 1}</span>` : '').join('') ?? '';
-    return `<div class="tile ${tile.group} ${currentLocation ? 'current-location' : ''} ${i % (side - 1) === 0 ? 'corner' : ''} edge-${Math.floor(i / (side - 1))} ${owner !== undefined ? 'owned' : ''} ${state?.landmarks[i] ? 'landmarked' : ''} ${i === 0 || i === (side - 1) * 2 || i === (side - 1) * 3 ? 'has-amount' : ''} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${currentLocation ? `--current-color:${colors[state!.current]};` : ''}${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}"` : ''}>${currentLocation ? '<span class="current-location-marker">현재 위치</span>' : ''}<div class="tile-heading"><span class="tile-icon" aria-hidden="true">${tile.icon}</span><strong title="${escape(tile.country ?? tile.name)}">${tile.name}</strong></div><small>${tile.price ? owner !== undefined ? `통행 ${cityRent(state!, i)}만` : `${tile.price}만` : tile.group === 'event' ? '' : i === 0 ? `+${START_BONUS}만` : i === (side - 1) * 2 ? `적립 ${money(state?.travelFund ?? 0)}만` : i === (side - 1) * 3 ? `-${TRAVEL_FUND_FEE}만` : '최대 3회'}</small><div class="tokens">${present}</div>${state?.landmarks[i] ? `<button type="button" class="landmark-badge" data-landmark="${i}" aria-label="${escape(tile.landmark ?? tile.name)} 정보" title="${escape(tile.landmark ?? tile.name)} · 통행료 3배">🏛️</button>` : ''}${owner !== undefined ? `<span class="owner" title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}" aria-label="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)}` : ''}">${escape(state!.players[owner].name)}</span>` : ''}</div>`;
+    const present = state?.players.map((p, id) => p.position === i && !p.bankrupt ? `<span class="token" data-player="${id}" style="--player:${colors[id]}" title="${escape(p.name)}">${id + 1}</span>` : '').join('') ?? '';
+    return `<div data-position="${i}" class="tile ${tile.group} ${currentLocation ? 'current-location' : ''} ${i % (side - 1) === 0 ? 'corner' : ''} edge-${Math.floor(i / (side - 1))} ${owner !== undefined ? 'owned' : ''} ${state?.landmarks[i] ? 'landmarked' : ''} ${i === 0 || i === (side - 1) * 2 || i === (side - 1) * 3 ? 'has-amount' : ''} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${currentLocation ? `--current-color:${colors[state!.current]};` : ''}${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}"` : ''}>${currentLocation ? '<span class="current-location-marker">현재 위치</span>' : ''}<div class="tile-heading"><span class="tile-icon" aria-hidden="true">${tile.icon}</span><strong title="${escape(tile.country ?? tile.name)}">${tile.name}</strong></div><small>${tile.price ? owner !== undefined ? `통행 ${cityRent(state!, i)}만` : `${tile.price}만` : tile.group === 'event' ? '' : i === 0 ? `+${START_BONUS}만` : i === (side - 1) * 2 ? `적립 ${money(state?.travelFund ?? 0)}만` : i === (side - 1) * 3 ? `-${TRAVEL_FUND_FEE}만` : '최대 3회'}</small><div class="tokens">${present}</div>${state?.landmarks[i] ? `<button type="button" class="landmark-badge" data-landmark="${i}" aria-label="${escape(tile.landmark ?? tile.name)} 정보" title="${escape(tile.landmark ?? tile.name)} · 통행료 3배">🏛️</button>` : ''}${owner !== undefined ? `<span class="owner" title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}" aria-label="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)}` : ''}">${escape(state!.players[owner].name)}</span>` : ''}</div>`;
   }).join('')}<div class="board-center"><span class="eyebrow">OUR LITTLE WORLD</span><div class="globe" aria-hidden="true">◎<span>✈</span></div><h2>함께라서<br />즐거운 여행.</h2><p>어디로 떠나볼까요?</p>${diceDisplay(state)}</div></div>`;
 }
 // Delegation also handles badges recreated during step-by-step movement.
@@ -105,8 +118,9 @@ function render() {
     root.insertAdjacentHTML('beforeend', `<dialog id="event-card" class="event-card" aria-labelledby="event-title"><div class="event-icon" aria-hidden="true">🃏</div><p class="eyebrow">${travelerName}님의 여행의 변수 · ${game.usedEvents.length}/30</p><h2 id="event-title">${escape(card?.title ?? '여행의 변수 카드')}</h2><p>${description}</p><p class="rent-amount">예상 금액 변화 <strong class="amount-${direction}">${change > 0 ? '+' : change < 0 ? '−' : ''}${money(Math.abs(change))}<small>만 원</small></strong></p><button class="primary" id="resolve-event" autofocus>확인하고 효과 적용</button></dialog>`);
     const dialog = root.querySelector<HTMLDialogElement>('#event-card')!;
     dialog.addEventListener('cancel', event => event.preventDefault());
-    dialog.querySelector('#resolve-event')!.addEventListener('click', () => dismissDialog(dialog, () => { game = resolveEvent(game!); render(); }));
+    dialog.querySelector('#resolve-event')!.addEventListener('click', () => dismissDialog(dialog, () => { updateGame(resolveEvent(game!)); }));
     dialog.showModal();
+    effects.revealCard(dialog);
   }
   if (game?.phase === 'rent' && game.pendingRent && !moving && !islandNotice) {
     const expectedGame = game;
@@ -119,8 +133,7 @@ function render() {
       if (game !== expectedGame || moving) return;
       dismissDialog(dialog, () => {
         if (game !== expectedGame) return;
-        game = settleRent(game);
-        render();
+        updateGame(settleRent(game));
       });
     };
     dialog.querySelector('#pay-rent')!.addEventListener('click', pay);
@@ -139,8 +152,7 @@ function render() {
     root.querySelectorAll<HTMLButtonElement>('[data-purchase]').forEach(button => button.addEventListener('click', () => {
       if (moving) return;
       dismissDialog(purchaseDialog, () => {
-        game = upgrading ? buildLandmark(game!) : buy(game!, button.dataset.purchase === 'landmark');
-        render();
+        updateGame(upgrading ? buildLandmark(game!) : buy(game!, button.dataset.purchase === 'landmark'));
       });
     }));
     const purchaseDialog = root.querySelector<HTMLDialogElement>('#purchase-options')!;
@@ -172,7 +184,7 @@ function render() {
     victoryDialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(victoryDialog); });
   }
   root.querySelectorAll('[data-new-game]').forEach(button => button.addEventListener('click', () => {
-    const restart = () => { game = null; historyExpanded = false; render(); };
+    const restart = () => { effects.clear(); game = null; historyExpanded = false; render(); };
     const dialog = button.closest('dialog');
     if (dialog) dismissDialog(dialog, restart);
     else restart();
@@ -183,6 +195,18 @@ function render() {
     ? activeTile.offsetLeft - (scroller.clientWidth - activeTile.clientWidth) / 2
     : scroller.scrollWidth;
   document.querySelector('#rules')!.addEventListener('click', () => document.querySelector<HTMLDialogElement>('#help')!.showModal());
+  const settingsDialog = root.querySelector<HTMLDialogElement>('#effect-settings')!;
+  root.querySelector('#effect-settings-button')!.addEventListener('click', () => settingsDialog.showModal());
+  root.querySelector('#close-effect-settings')!.addEventListener('click', () => dismissDialog(settingsDialog));
+  settingsDialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(settingsDialog); });
+  root.querySelector<HTMLSelectElement>('#effect-level')!.addEventListener('change', event => {
+    effects.level = (event.target as HTMLSelectElement).value as EffectLevel;
+    effects.sync();
+  });
+  root.querySelector<HTMLInputElement>('#effect-sound')!.addEventListener('change', event => {
+    effects.sound = (event.target as HTMLInputElement).checked;
+    effects.sync(); effects.unlock(); effects.playSound('card');
+  });
   const helpDialog = root.querySelector<HTMLDialogElement>('#help')!;
   document.querySelector('#close-help')!.addEventListener('click', () => dismissDialog(helpDialog));
   helpDialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(helpDialog); });
@@ -208,8 +232,7 @@ function render() {
       if (game !== expectedGame || moving) return;
       dismissDialog(dialog, () => {
         if (game !== expectedGame) return;
-        game = settleFund(game);
-        render();
+        updateGame(settleFund(game));
       });
     };
     dialog.querySelector('#close-fund')!.addEventListener('click', close);
@@ -248,10 +271,10 @@ function displayedBalances(): number[] {
 function refreshBalances(previous: number[]) {
   if (balanceFrame !== null) cancelAnimationFrame(balanceFrame);
   balanceFrame = null;
-  if (!game) { lastBalanceTargets = []; return; }
+  if (!game) { effects.clear(); lastBalanceTargets = []; return; }
   const nodes = [...root.querySelectorAll<HTMLElement>('[data-balance]')];
   const targets = game.players.map(player => player.money);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = !effects.motionEnabled;
   const changes = nodes.map((node, index) => {
     const target = targets[index];
     const from = previous[index] ?? target;
@@ -325,11 +348,12 @@ async function throwDice() {
   const result = roll(before, [randomDie(), randomDie()]);
   const notice = getIslandNotice(before, result);
   pendingIslandNotice = notice ? { game: result, notice } : null;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    game = result;
-    render();
+  if (!effects.motionEnabled) {
+    updateGame(result, before);
     return;
   }
+  let bonusShown = false;
+  effects.playSound('dice');
   moving = true;
   game = structuredClone(before);
   game.extraRoll = false;
@@ -355,6 +379,7 @@ async function throwDice() {
     // Preview values are visual only; resolve the game with the final roll once.
     game.dice = result.dice;
     const isDouble = result.dice[0] === result.dice[1];
+    if (isDouble) effects.playSound('double');
     display.outerHTML = diceDisplay({ ...game, extraRoll: result.extraRoll }, isDouble);
     await new Promise(resolve => window.setTimeout(resolve, isDouble ? 700 : 280));
     if (primary) primary.textContent = result.movement.length ? '이동 중…' : '결과 확인 중…';
@@ -370,11 +395,14 @@ async function throwDice() {
       scroller.innerHTML = board(game);
       const active = scroller.querySelector<HTMLElement>('.tile.active')!;
       scroller.scrollLeft = active.offsetLeft - (scroller.clientWidth - active.clientWidth) / 2;
+      if (position === 0) {
+        bonusShown = true;
+        effects.play([{ type: 'bonus', player: before.current, amount: START_BONUS }]);
+      }
     }
   } finally {
-    game = result;
     moving = false;
-    render();
+    updateGame(result, before, bonusShown);
   }
 }
 function lobby() {
@@ -405,7 +433,7 @@ function playPanel(state: Game) {
     : '<button class="primary" data-new-game>새 여행 시작하기</button>';
   return `<section class="panel play-panel" style="--turn-color:${colors[state.phase === 'finished' ? state.players.indexOf(winner) : state.current]}">
     <div class="turn-heading"><span class="eyebrow">TURN ${state.turns.toString().padStart(2, '0')}</span><h2>${state.phase === 'finished' ? `${escape(winner.name)} 승리!` : `${escape(current.name)}의 차례`}</h2><p class="muted" role="status">${state.phase === 'roll' ? '기기를 받았다면 주사위를 굴려주세요.' : state.phase === 'finished' ? '함께한 여행, 즐거우셨나요?' : `${tile.name}에 도착했어요.`}</p></div>
-    <div class="players">${state.players.map((p, i) => `<div class="player-row ${state.current === i ? 'current' : ''} ${p.bankrupt ? 'eliminated' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}</strong><small>${p.bankrupt ? '탈락 · 여행 종료' : p.islandTurns ? `무인도 · 남은 시도 ${p.islandTurns}회` : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b data-balance="${i}" data-amount="${p.money}" aria-label="보유 금액 ${money(p.money)}만 원"><span class="balance-number">${money(p.money)}</span><small> 만</small></b></div>`).join('')}</div>
+    <div class="players">${state.players.map((p, i) => `<div data-player="${i}" class="player-row ${state.current === i ? 'current' : ''} ${p.bankrupt ? 'eliminated' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}</strong><small>${p.bankrupt ? '탈락 · 여행 종료' : p.islandTurns ? `무인도 · 남은 시도 ${p.islandTurns}회` : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b data-balance="${i}" data-amount="${p.money}" aria-label="보유 금액 ${money(p.money)}만 원"><span class="balance-number">${money(p.money)}</span><small> 만</small></b></div>`).join('')}</div>
     <div class="turn-actions ${investing ? 'can-buy' : ''}"><div class="action-details"><div class="mobile-turn-label">${state.phase === 'finished' ? `🏆 ${escape(winner.name)} 우승!` : `${escape(current.name)}의 차례`}</div>${investing ? `<span>${escape(tile.name)}<br />통행료 ${tile.rent} → ${tile.rent * 3}만 원</span><strong>${state.phase === 'upgrade' ? landmarkPrice(tile) : tile.price}<small>만 원</small></strong>` : `<span>${state.phase === 'roll' ? '다음 도시로 떠날 준비가 됐나요?' : state.phase === 'finished' ? '다음 여행도 함께해요.' : escape(arrivalMessage(state))}</span>`}</div>
     ${action}<div class="secondary-slot">${investing ? '<button class="secondary" id="next">구매하지 않고 계속하기</button>' : ''}</div><p class="keyboard-hint">스페이스 키로 행동 버튼 실행</p></div>
     <button class="text-button" id="restart">${state.phase === 'finished' ? '새 여행 시작하기' : '여행 다시 준비하기'}</button></section>

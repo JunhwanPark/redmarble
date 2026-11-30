@@ -1,0 +1,33 @@
+.header-controls { display: flex; align-items: center; gap: 16px; }
+.effect-setting { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 18px 0; font-size: 14px; font-weight: 700; }
+.effect-setting select { min-height: 40px; max-width: 65%; border: 1px solid #d6dccc; border-radius: 8px; background: #faf7f0; padding: 6px; font: inherit; font-size: 12px; }
+.effect-setting input { width: 22px; height: 22px; accent-color: #288b79; }
+.fx-layer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; pointer-events: none; z-index: 10000; }
+.fx-layer::backdrop { background: transparent; pointer-events: none; }
+.fx-sprite { position: absolute; display: block; font-size: 24px; font-weight: 900; line-height: 1; white-space: nowrap; pointer-events: none; text-shadow: 0 2px 5px #fff9; }
+.fx-particle { font-size: 13px; }
+.fx-label { font-size: 23px; padding: 8px 12px; border-radius: 12px; background: #fffdf7e8; box-shadow: 0 3px 16px #b7801626; }
+.fx-stamp { font-size: 16px; border: 3px solid currentColor; border-radius: 8px; padding: 7px 10px; background: #fffdf7ed; }
+.fx-bars { font-size: 76px; text-shadow: 1px 2px 2px #0004; }
+.fx-confetti { font-size: 18px; text-shadow: none; }
+dialog.card-reveal { animation: variable-card-flip 650ms ease-in-out both; backface-visibility: hidden; }
+dialog.card-reveal::before { content: '🃏 여행의 변수'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: repeating-linear-gradient(45deg, #5f7370, #5f7370 10px, #586b68 10px, #586b68 20px); color: #fff4c7; font-size: 24px; font-weight: 900; animation: variable-card-back 650ms steps(1,end) both; z-index: 5; }
+@keyframes variable-card-flip {
+  0% { opacity: 0; transform: perspective(900px) rotateY(-18deg) scale(.9); }
+  18% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(.98); }
+  49% { transform: perspective(900px) rotateY(85deg) scale(.98); }
+  50% { transform: perspective(900px) rotateY(-85deg) scale(.98); }
+  100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+}
+@keyframes variable-card-back { 0% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+body[data-effects="off"] *, body[data-effects="off"] *::before, body[data-effects="off"] *::after, body[data-effects="off"] dialog::backdrop { animation: none !important; transition: none !important; }
+@media (max-width: 767px) {
+  .header-controls { gap: 10px; }
+  .fx-label { font-size: 17px; padding: 6px 8px; }
+  .fx-stamp { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer { display: none; }
+  dialog.card-reveal, dialog.card-reveal::before { animation: none; }
+  dialog.card-reveal::before { display: none; }
+}
