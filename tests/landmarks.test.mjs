@@ -3,7 +3,7 @@ import { createGame } from './fixtures.mjs';
 import { declinePurchase } from '../src/game.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { roll, buy, endTurn, buildLandmark, landmarkPrice, cityRent, STARTING_MONEY } from '../src/game.ts';
+import { roll, buy, endTurn, buildLandmark, landmarkPrice, cityRent, startingMoney } from '../src/game.ts';
 
 test('명소 추가 구매를 거절해도 도시·잔액과 더블 추가 기회는 유지한다', () => {
   const game = createGame(['가', '나'], 6);
@@ -19,9 +19,9 @@ test('명소 추가 구매를 거절해도 도시·잔액과 더블 추가 기�
   assert.equal(arrived.phase, 'upgrade');
 });
 
-test('시작 자금은 3000만 원이며 도시 가격에 따라 랜드마크 가격이 달라진다', () => {
+test('4인 시작 자금과 도시 가격에 따른 랜드마크 가격', () => {
   const game = createGame(['가', '나']);
-  assert.equal(STARTING_MONEY, 3000);
+  assert.equal(startingMoney(4), 3000);
   assert.ok(game.players.every(p => p.money === 3000));
   assert.ok(new Set(game.boardTiles.filter(t => t.price).map(landmarkPrice)).size > 10);
 });

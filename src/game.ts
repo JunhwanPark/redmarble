@@ -7,7 +7,10 @@ export const CORNER_INTERVAL = BOARD_SIDE - 1;
 export type BoardSide = 5 | 6 | 10;
 export const WIDE_BOARD_MIN_WIDTH = 768;
 export const TRAVEL_FUND_FEE = 100;
-export const STARTING_MONEY = 3000;
+export function startingMoney(playerCount: number): number {
+  if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 4) throw new Error('2~4명이 필요합니다.');
+  return 2000 + (playerCount - 2) * 500;
+}
 export const START_BONUS = 100;
 export function landmarkPrice(tile: Tile): number {
   return Math.ceil(tile.price * 0.75 / 10) * 10;
@@ -91,6 +94,7 @@ export type Game = {
 export function createGame(names: string[], boardSide: BoardSide = 10, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
   if (boardSide !== 5 && boardSide !== 6 && boardSide !== 10) throw new Error('지원하지 않는 보드 크기입니다.');
+  const initialMoney = startingMoney(names.length);
   const template = getBoardTiles(boardSide);
   const cities = pickCities(template.filter(tile => tile.price > 0).length, random);
   let cityIndex = 0;
@@ -100,7 +104,7 @@ export function createGame(names: string[], boardSide: BoardSide = 10, random: (
     boardTiles[position] = { name: '이벤트', icon: '🃏', price: 0, rent: 0, group: 'event' };
   }
   const eventDeck = shuffledEvents(random);
-  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: STARTING_MONEY, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: ['모두 출발! 각자 3,000만 원으로 여행을 시작해요.'], turns: 1 };
+  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: initialMoney, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: [`모두 출발! ${names.length}명, 각자 ${initialMoney.toLocaleString('ko-KR')}만 원으로 여행을 시작해요.`], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[], random: () => number = Math.random): Game {
