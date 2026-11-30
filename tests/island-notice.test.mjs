@@ -4,7 +4,7 @@ import { createGame } from './fixtures.mjs';
 import { roll } from '../src/game.ts';
 import { getIslandNotice } from '../src/island-notice.ts';
 
-for (const side of [6, 10]) {
+for (const side of [6, 10, 11]) {
   test(`${side}칸 판 무인도 도착과 세 번의 실패를 남은 횟수로 안내한다`, () => {
     const initial = createGame(['가', '나'], side);
     initial.players[0].position = side - 3;

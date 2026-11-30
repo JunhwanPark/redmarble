@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createGame, startingMoney, roll, declinePurchase, endTurn } from '../src/game.ts';
 
 for (const [count, expected] of [[2, 2000], [3, 2500], [4, 3000]]) {
-  for (const side of [6, 10]) {
+  for (const side of [6, 10, 11]) {
     test(`${count}인 ${side}칸 게임은 각자 ${expected}만 원으로 시작한다`, () => {
       const game = createGame(Array.from({ length: count }, (_, i) => `여행자 ${i + 1}`), side, () => 0.5);
       assert.equal(startingMoney(count), expected);

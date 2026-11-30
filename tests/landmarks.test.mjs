@@ -41,7 +41,7 @@ test('구매 안 하기는 금액·소유권을 유지하고 더블 추가 기�
   assert.equal(declinePurchase(declined),declined);
 });
 
-for (const side of [6, 10]) {
+for (const side of [6, 10, 11]) {
   test(`${side}칸 판에서 도시와 랜드마크를 함께 구매하고 통행료를 3배 받는다`, () => {
     const initial = createGame(['가', '나'], side);
     const arrived = roll(initial, [1,2]);

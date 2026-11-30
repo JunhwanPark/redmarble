@@ -3,8 +3,9 @@ import { shuffledEvents } from './events.ts';
 import type { EventCard } from './events.ts';
 export type Tile = { name: string; icon: string; price: number; rent: number; group: string; country?: string; landmark?: string };
 export const BOARD_SIDE = 10;
+export const WIDE_BOARD_SIDE = 11;
 export const CORNER_INTERVAL = BOARD_SIDE - 1;
-export type BoardSide = 5 | 6 | 10;
+export type BoardSide = 5 | 6 | 10 | 11;
 export const WIDE_BOARD_MIN_WIDTH = 768;
 export const TRAVEL_FUND_FEE = 100;
 export function startingMoney(playerCount: number): number {
@@ -19,7 +20,7 @@ export function cityRent(game: Game, position: number): number {
   return game.boardTiles[position].rent * (game.landmarks[position] ? 3 : 1);
 }
 export function boardSideForWidth(width: number): BoardSide {
-  return width >= WIDE_BOARD_MIN_WIDTH ? 10 : 6;
+  return width >= WIDE_BOARD_MIN_WIDTH ? WIDE_BOARD_SIDE : 6;
 }
 export const tiles: Tile[] = [
   { name: '출발', icon: '🚩', price: 0, rent: 0, group: 'special' },
@@ -40,7 +41,7 @@ export const tiles: Tile[] = [
   { name: '델리', icon: '🇮🇳', price: 270, rent: 95, group: 'gold' },
   { name: '뭄바이', icon: '🇮🇳', price: 280, rent: 100, group: 'gold' },
   { name: '멜버른', icon: '🇦🇺', price: 290, rent: 105, group: 'gold' },
-  { name: '여행 선물', icon: '🎁', price: 0, rent: 0, group: 'special' },
+  { name: '여행선물', icon: '🎁', price: 0, rent: 0, group: 'special' },
   { name: '로마', icon: '🇮🇹', price: 260, rent: 90, group: 'rose' },
   { name: '파리', icon: '🇫🇷', price: 280, rent: 100, group: 'rose' },
   { name: '런던', icon: '🇬🇧', price: 300, rent: 110, group: 'rose' },
@@ -49,7 +50,7 @@ export const tiles: Tile[] = [
   { name: '리스본', icon: '🇵🇹', price: 330, rent: 125, group: 'rose' },
   { name: '프라하', icon: '🇨🇿', price: 340, rent: 130, group: 'rose' },
   { name: '암스테르담', icon: '🇳🇱', price: 350, rent: 135, group: 'rose' },
-  { name: '여행 기금', icon: '💰', price: 0, rent: 0, group: 'special' },
+  { name: '여행기금', icon: '💰', price: 0, rent: 0, group: 'special' },
   { name: '뉴욕', icon: '🇺🇸', price: 320, rent: 120, group: 'blue' },
   { name: '밴쿠버', icon: '🇨🇦', price: 340, rent: 130, group: 'blue' },
   { name: '하와이', icon: '🇺🇸', price: 360, rent: 140, group: 'blue' },
@@ -61,6 +62,19 @@ export const tiles: Tile[] = [
 ];
 // Start at bottom right, then move left, up, right, and down.
 export function getBoardTiles(side: BoardSide): Tile[] {
+  if (side === WIDE_BOARD_SIDE) {
+    const additions = [
+      { name: '쿠알라룸푸르', icon: '🇲🇾' },
+      { name: '오클랜드', icon: '🇳🇿' },
+      { name: '취리히', icon: '🇨🇭' },
+      { name: '시카고', icon: '🇺🇸' },
+    ];
+    return additions.flatMap((city, edge) => {
+      const edgeTiles = tiles.slice(edge * CORNER_INTERVAL, (edge + 1) * CORNER_INTERVAL);
+      const lastCity = edgeTiles[edgeTiles.length - 1];
+      return [...edgeTiles, { ...lastCity, ...city, price: lastCity.price + 10, rent: lastCity.rent + 5 }];
+    });
+  }
   return side === 10 ? tiles : tiles.filter((_, index) => index % CORNER_INTERVAL < side - 1);
 }
 export function getBoardPositions(side: BoardSide): number[][] {
@@ -91,9 +105,9 @@ export type Game = {
   players: Player[]; owners: Record<number, number>; current: number;
   phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'fund' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
-export function createGame(names: string[], boardSide: BoardSide = 10, random: () => number = Math.random): Game {
+export function createGame(names: string[], boardSide: BoardSide = WIDE_BOARD_SIDE, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
-  if (boardSide !== 5 && boardSide !== 6 && boardSide !== 10) throw new Error('지원하지 않는 보드 크기입니다.');
+  if (boardSide !== 5 && boardSide !== 6 && boardSide !== 10 && boardSide !== 11) throw new Error('지원하지 않는 보드 크기입니다.');
   const initialMoney = startingMoney(names.length);
   const template = getBoardTiles(boardSide);
   const cities = pickCities(template.filter(tile => tile.price > 0).length, random);
@@ -260,11 +274,11 @@ export function settleFund(game: Game): Game {
   if (gift) {
     player.money += amount;
     next.travelFund = 0;
-    addLog(next, amount ? `여행 선물로 적립된 기금 ${amount}만 원을 받았어요!` : '여행 선물에 아직 적립된 기금이 없어요.');
+    addLog(next, amount ? `여행선물로 적립된 기금 ${amount}만 원을 받았어요!` : '여행선물에 아직 적립된 기금이 없어요.');
   } else {
     player.money -= amount;
     next.travelFund += amount;
-    addLog(next, `여행 기금 ${amount}만 원을 냈어요. 누적 ${next.travelFund}만 원!`);
+    addLog(next, `여행기금 ${amount}만 원을 냈어요. 누적 ${next.travelFund}만 원!`);
   }
   next.pendingFund = null;
   next.phase = 'end';

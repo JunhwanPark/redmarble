@@ -7,14 +7,14 @@ import { settleRent, roll, buy, endTurn, tiles, boardPositions, BOARD_SIDE, CORN
 test('화면 너비 768px 경계에서 작은 판과 큰 판을 선택한다', () => {
   assert.equal(boardSideForWidth(390), 6);
   assert.equal(boardSideForWidth(767), 6);
-  assert.equal(boardSideForWidth(768), 10);
-  assert.equal(boardSideForWidth(1440), 10);
+  assert.equal(boardSideForWidth(768), 11);
+  assert.equal(boardSideForWidth(1440), 11);
 });
 
 test('작은 판은 기존 도시 12개와 코너 4개로 연결한다', () => {
   const compact = getBoardTiles(5);
   assert.equal(compact.length, 16);
-  assert.deepEqual(compact.map(t => t.name), ['출발','서울','타이베이','도쿄','무인도','시드니','두바이','카이로','여행 선물','로마','파리','런던','여행 기금','뉴욕','밴쿠버','하와이']);
+  assert.deepEqual(compact.map(t => t.name), ['출발','서울','타이베이','도쿄','무인도','시드니','두바이','카이로','여행선물','로마','파리','런던','여행기금','뉴욕','밴쿠버','하와이']);
   const positions = getBoardPositions(5);
   assert.equal(new Set(positions.map(p => p.join(','))).size, 16);
   positions.forEach(([row, column], index) => {
@@ -28,7 +28,7 @@ test('모바일 6칸 판은 도시 16개와 코너 4개를 연결하고 무인�
   const game = createGame(['가','나'], 6);
   assert.equal(game.boardTiles.length, 20);
   assert.equal(game.boardTiles.filter(tile => tile.price > 0).length, 16);
-  assert.deepEqual([0,5,10,15].map(i => game.boardTiles[i].name), ['출발','무인도','여행 선물','여행 기금']);
+  assert.deepEqual([0,5,10,15].map(i => game.boardTiles[i].name), ['출발','무인도','여행선물','여행기금']);
   const positions = getBoardPositions(6);
   assert.equal(new Set(positions.map(p => p.join(','))).size, 20);
   positions.forEach(([row, column], index) => {

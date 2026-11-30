@@ -17,7 +17,7 @@ test('고유한 30종 카드를 제공한다', () => {
   assert.ok(eventCards.every(card => card.title && card.description));
 });
 
-for (const side of [6,10]) {
+for (const side of [6,10,11]) {
   test(`${side}칸 판의 각 변에 도시를 대체하는 이벤트가 정확히 하나 있다`, () => {
     const configurations = new Set();
     for (let seed = 1; seed <= 40; seed++) {

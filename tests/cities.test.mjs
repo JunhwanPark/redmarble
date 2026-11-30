@@ -22,7 +22,7 @@ test('도시 후보에 중복 이름이 없고 나라와 국기를 제공한다'
   assert.equal(new Set(pickCities(cityPool.length, seeded(3)).map(city => city.name)).size, cityPool.length);
 });
 
-for (const side of [5, 6, 10]) {
+for (const side of [5, 6, 10, 11]) {
   test(`${side}칸 판을 여러 번 생성해도 도시가 중복되지 않고 여러 나라를 뽑는다`, () => {
     const seen = new Set();
     for (let seed = 1; seed <= 100; seed++) {
