@@ -11,6 +11,7 @@
 .fx-bars { font-size: 76px; text-shadow: 1px 2px 2px #0004; }
 .fx-confetti { font-size: 18px; text-shadow: none; }
 dialog.card-reveal { animation: variable-card-flip 650ms ease-in-out both; backface-visibility: hidden; }
+dialog.card-revealed:not(.closing) { animation: none; }
 dialog.card-reveal::before { content: '🃏 여행의 변수'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: repeating-linear-gradient(45deg, #5f7370, #5f7370 10px, #586b68 10px, #586b68 20px); color: #fff4c7; font-size: 24px; font-weight: 900; animation: variable-card-back 650ms steps(1,end) both; z-index: 5; }
 @keyframes variable-card-flip {
   0% { opacity: 0; transform: perspective(900px) rotateY(-18deg) scale(.9); }

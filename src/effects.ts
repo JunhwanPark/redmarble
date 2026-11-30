@@ -153,6 +153,11 @@ export class GameEffects {
     if (!this.motionEnabled) return;
     dialog.classList.add('card-reveal');
     dialog.inert = true;
-    window.setTimeout(() => { if (dialog.isConnected) { dialog.classList.remove('card-reveal'); dialog.inert = false; } }, 650);
+    window.setTimeout(() => {
+      if (dialog.isConnected) {
+        dialog.classList.replace('card-reveal', 'card-revealed');
+        dialog.inert = false;
+      }
+    }, 650);
   }
 }
