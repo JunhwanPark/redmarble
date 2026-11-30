@@ -160,7 +160,7 @@ for (const side of [5, 10]) {
     assert.equal(second.travelFund, 125);
     assert.equal(createGame(['가','나'], side).travelFund, 0);
   });
-  test(`${side}칸 판의 출발 지원금과 두 이벤트 위치`, () => {
+  test(`${side}칸 판의 출발 지원금과 두 여행의 변수 위치`, () => {
     const game = createGame(['가','나'], side);
     game.players[0].position = getBoardTiles(side).length - 1;
     const passed = settleFund(roll(game, [1,2]));
@@ -252,7 +252,7 @@ test('출발점 통과, 선물, 기금', () => {
   assert.equal(settleFund(roll(game, [6,6])).players[0].money, 2900);
 });
 
-test('확장된 도시는 이벤트가 아닌 구매 칸으로 처리한다', () => {
+test('확장된 도시는 여행의 변수가 아닌 구매 칸으로 처리한다', () => {
   const game = createGame(['가','나']);
   for (const dice of [[4,4], [6,6]]) {
     const next = roll(game, dice);

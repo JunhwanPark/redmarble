@@ -115,7 +115,7 @@ export function createGame(names: string[], boardSide: BoardSide = WIDE_BOARD_SI
   const boardTiles = template.map(tile => tile.price ? { ...tile, ...cities[cityIndex++] } : { ...tile });
   for (let edge = 0; edge < 4; edge++) {
     const position = edge * (boardSide - 1) + 1 + Math.floor(random() * (boardSide - 2));
-    boardTiles[position] = { name: '이벤트', icon: '🃏', price: 0, rent: 0, group: 'event' };
+    boardTiles[position] = { name: '여행의 변수', icon: '🃏', price: 0, rent: 0, group: 'event' };
   }
   const eventDeck = shuffledEvents(random);
   return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: initialMoney, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: [`모두 출발! ${names.length}명, 각자 ${initialMoney.toLocaleString('ko-KR')}만 원으로 여행을 시작해요.`], turns: 1 };
@@ -153,7 +153,7 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
     if (next.eventDeck.length === 0) {
       next.eventDeck = shuffledEvents(random);
       next.usedEvents = [];
-      addLog(next, '이벤트 카드 30장을 다시 섞었어요. 새로운 한 묶음을 시작합니다!');
+      addLog(next, '여행의 변수 카드 30장을 다시 섞었어요. 새로운 한 묶음을 시작합니다!');
     }
     next.activeEvent = next.eventDeck.shift() ?? null;
     if (next.activeEvent) next.usedEvents.push(next.activeEvent.id);
@@ -210,7 +210,7 @@ export function resolveEvent(game: Game): Game {
   next.activeEvent = null;
   next.phase = 'end';
   if (!card) {
-    addLog(next, '이번 이벤트에는 적용할 카드가 없어요.');
+    addLog(next, '이번에는 적용할 여행의 변수 카드가 없어요.');
   } else {
     addLog(next, `🃏 ${player.name} · ${card.title}`);
     const effect = card.effect;

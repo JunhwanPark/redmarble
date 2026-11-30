@@ -18,7 +18,7 @@ test('고유한 30종 카드를 제공한다', () => {
 });
 
 for (const side of [6,10,11]) {
-  test(`${side}칸 판의 각 변에 도시를 대체하는 이벤트가 정확히 하나 있다`, () => {
+  test(`${side}칸 판의 각 변에 도시를 대체하는 여행의 변수가 정확히 하나 있다`, () => {
     const configurations = new Set();
     for (let seed = 1; seed <= 40; seed++) {
       let value = seed;
@@ -42,7 +42,7 @@ for (const side of [6,10,11]) {
   });
 }
 
-test('이벤트 도착은 확인 전까지 돈을 바꾸지 않고 다른 행동을 막는다', () => {
+test('여행의 변수 도착은 확인 전까지 돈을 바꾸지 않고 다른 행동을 막는다', () => {
   const {game,position}=eventGame('scholarship');
   const arrived=roll(game,[1,2]);
   assert.equal(arrived.players[0].position,position);
@@ -100,7 +100,7 @@ test('반액 판매는 최고가 도시와 명소를 반납하고 도시 가격�
   assert.equal(resolveEvent(noAssets).players[0].money,noAssets.players[0].money);
 });
 
-test('부족한 잔액은 0까지만 납부하고 이벤트 탈락·승리를 판정한다', () => {
+test('부족한 잔액은 0까지만 납부하고 여행의 변수 탈락·승리를 판정한다', () => {
   const {game,position}=eventGame('speeding');
   game.players[0].position=position-2;
   game.players[0].money=10;
