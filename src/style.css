@@ -155,6 +155,8 @@
 .victory > p { color: #7f867e; }
 dialog[open] { transform-origin: center; animation: card-appear 240ms ease-out; }
 #purchase-title:focus { outline: none; }
+.popup-traveler { color: #45644c; font-weight: 800; overflow-wrap: anywhere; }
+.purchase-question { overflow-wrap: anywhere; }
 dialog[open]::backdrop { animation: card-backdrop-appear 180ms ease-out; }
 dialog[open].closing { animation: card-disappear 160ms ease-in forwards; }
 dialog[open].closing::backdrop { animation: card-backdrop-disappear 160ms ease-in forwards; }

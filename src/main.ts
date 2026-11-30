@@ -86,6 +86,7 @@ root.addEventListener('click', event => {
   dialog.showModal();
 });
 function render() {
+  const travelerName = game ? escape(game.players[game.current].name) : '';
   const islandNotice = !moving && pendingIslandNotice?.game === game ? pendingIslandNotice.notice : null;
   const previousBalances = displayedBalances();
   if (balanceFrame !== null) cancelAnimationFrame(balanceFrame);
@@ -101,7 +102,7 @@ function render() {
     const change = preview.players[game.current].money - game.players[game.current].money;
     const direction = change > 0 ? 'income' : change < 0 ? 'expense' : 'neutral';
     const description = escape(card?.description ?? '카드를 확인하고 여행을 계속해요.').replace(/(\d[\d,]*만 원)/g, '<strong class="amount-' + direction + '">$1</strong>');
-    root.insertAdjacentHTML('beforeend', `<dialog id="event-card" class="event-card" aria-labelledby="event-title"><div class="event-icon" aria-hidden="true">🃏</div><p class="eyebrow">여행의 뜻밖의 순간 · ${game.usedEvents.length}/30</p><h2 id="event-title">${escape(card?.title ?? '이벤트 카드')}</h2><p>${description}</p><p class="rent-amount">예상 금액 변화 <strong class="amount-${direction}">${change > 0 ? '+' : change < 0 ? '−' : ''}${money(Math.abs(change))}<small>만 원</small></strong></p><button class="primary" id="resolve-event" autofocus>확인하고 효과 적용</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="event-card" class="event-card" aria-labelledby="event-title"><div class="event-icon" aria-hidden="true">🃏</div><p class="eyebrow">${travelerName}님의 이벤트 · ${game.usedEvents.length}/30</p><h2 id="event-title">${escape(card?.title ?? '이벤트 카드')}</h2><p>${description}</p><p class="rent-amount">예상 금액 변화 <strong class="amount-${direction}">${change > 0 ? '+' : change < 0 ? '−' : ''}${money(Math.abs(change))}<small>만 원</small></strong></p><button class="primary" id="resolve-event" autofocus>확인하고 효과 적용</button></dialog>`);
     const dialog = root.querySelector<HTMLDialogElement>('#event-card')!;
     dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.querySelector('#resolve-event')!.addEventListener('click', () => dismissDialog(dialog, () => { game = resolveEvent(game!); render(); }));
@@ -112,7 +113,7 @@ function render() {
     const rent = game.pendingRent;
     const tile = game.boardTiles[rent.position];
     const owner = game.players[rent.owner];
-    root.insertAdjacentHTML('beforeend', `<dialog id="rent-notice" aria-labelledby="rent-title"><h2 id="rent-title">${tile.icon} ${escape(tile.name)} 도착</h2><p>${escape(tile.country ?? '')} · 대표 명소: ${escape(tile.landmark ?? tile.name)}</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>도시 사진을 불러오는 중…</p></figure><p>${escape(owner.name)}의 도시${game.landmarks[rent.position] ? ' · 명소가 있어 통행료 3배' : ''}</p><p class="rent-amount">지불할 통행료 <strong class="amount-expense">−${money(rent.amount)}<small>만 원</small></strong></p>${rent.amount < rent.fullRent ? `<p class="muted">기본 청구액 ${money(rent.fullRent)}만 원 중 보유 잔액만큼 지불합니다.</p>` : ''}<button class="primary" id="pay-rent" autofocus>확인하고 지불</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="rent-notice" aria-labelledby="rent-title"><p class="popup-traveler">${travelerName}님이 지불할 통행료예요.</p><h2 id="rent-title">${tile.icon} ${escape(tile.name)} 도착</h2><p>${escape(tile.country ?? '')} · 대표 명소: ${escape(tile.landmark ?? tile.name)}</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>도시 사진을 불러오는 중…</p></figure><p>${escape(owner.name)}의 도시${game.landmarks[rent.position] ? ' · 명소가 있어 통행료 3배' : ''}</p><p class="rent-amount">지불할 통행료 <strong class="amount-expense">−${money(rent.amount)}<small>만 원</small></strong></p>${rent.amount < rent.fullRent ? `<p class="muted">기본 청구액 ${money(rent.fullRent)}만 원 중 보유 잔액만큼 지불합니다.</p>` : ''}<button class="primary" id="pay-rent" autofocus>확인하고 지불</button></dialog>`);
     const dialog = root.querySelector<HTMLDialogElement>('#rent-notice')!;
     const pay = () => {
       if (game !== expectedGame || moving) return;
@@ -134,7 +135,7 @@ function render() {
     const landmark = landmarkPrice(tile);
     const total = tile.price + landmark;
     const upgradeChoices = `<button class="purchase-choice" data-purchase="upgrade" aria-keyshortcuts="1"><strong>${escape(tile.landmark ?? tile.name)} 구매 · <span class="amount-expense">−${money(landmark)}만 원</span></strong><span>통행료 ${tile.rent} → ${tile.rent * 3}만 원</span></button><button class="secondary" id="close-purchase" aria-keyshortcuts="2">구매 안 하기</button>`;
-    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title" tabindex="-1" autofocus>${tile.icon} ${escape(tile.name)} ${upgrading ? '명소 추가 구매' : '구매'}</h2><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure>${upgrading ? upgradeChoices : `<button class="purchase-choice" data-purchase="city" aria-keyshortcuts="1"><strong>도시만 구매 · <span class="amount-expense">−${money(tile.price)}만 원</span></strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" aria-keyshortcuts="2" ${player.money < total ? 'disabled' : ''}><strong>도시 + ${escape(tile.landmark ?? tile.name)} · <span class="amount-expense">−${money(total)}만 원</span></strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase" aria-keyshortcuts="3">구매 안 하기</button>`}<p class="purchase-shortcuts">${upgrading ? '1 명소 구매 · 2 구매 안 하기' : '1 도시만 · 2 도시+명소 · 3 구매 안 하기'}</p></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="purchase-options" aria-labelledby="purchase-title"><h2 id="purchase-title" tabindex="-1" autofocus>${tile.icon} ${escape(tile.name)} ${upgrading ? '명소 추가 구매' : '구매'}</h2><p class="purchase-question"><strong>${travelerName}님</strong>, ${upgrading ? `${escape(tile.landmark ?? tile.name)} 명소를 추가로 구매하시겠어요?` : '이 도시를 구매하시겠어요?'}</p><p>${escape(tile.country ?? '')} · 보유 금액 ${money(player.money)}만 원</p><figure class="destination-photo" id="destination-photo" aria-live="polite"><p>명소 사진을 불러올 수 있어요.</p></figure>${upgrading ? upgradeChoices : `<button class="purchase-choice" data-purchase="city" aria-keyshortcuts="1"><strong>도시만 구매 · <span class="amount-expense">−${money(tile.price)}만 원</span></strong><span>통행료 ${tile.rent}만 원 · 다음 방문에 ${escape(tile.landmark ?? tile.name)} 추가 가능</span></button><button class="purchase-choice" data-purchase="landmark" aria-keyshortcuts="2" ${player.money < total ? 'disabled' : ''}><strong>도시 + ${escape(tile.landmark ?? tile.name)} · <span class="amount-expense">−${money(total)}만 원</span></strong><span>도시 ${tile.price}만 + ${escape(tile.landmark ?? tile.name)} ${landmark}만 · 통행료 ${tile.rent * 3}만 원${player.money < total ? ' · 잔액 부족' : ''}</span></button><button class="secondary" id="close-purchase" aria-keyshortcuts="3">구매 안 하기</button>`}<p class="purchase-shortcuts">${upgrading ? '1 명소 구매 · 2 구매 안 하기' : '1 도시만 · 2 도시+명소 · 3 구매 안 하기'}</p></dialog>`);
     root.querySelectorAll<HTMLButtonElement>('[data-purchase]').forEach(button => button.addEventListener('click', () => {
       if (moving) return;
       dismissDialog(purchaseDialog, () => {
@@ -201,7 +202,7 @@ function render() {
   if (game?.phase === 'fund' && game.pendingFund && !moving && !islandNotice) {
     const expectedGame = game;
     const { gift, amount } = game.pendingFund;
-    root.insertAdjacentHTML('beforeend', `<dialog id="fund-notice" aria-labelledby="fund-title"><h2 id="fund-title">${gift ? '🎁 여행선물' : '💰 여행기금'}</h2><p>${gift ? '여행자들이 모은 기금을 선물로 받아요.' : '다음 여행자를 위해 공동 여행기금을 모아요. 여행선물 칸에 도착하면 적립된 기금을 받을 수 있어요.'}</p><p class="rent-amount">${gift ? '받을 금액' : '납부할 금액'} <strong class="amount-${gift ? 'income' : 'expense'}">${gift ? '+' : '−'}${money(amount)}<small>만 원</small></strong></p><p>${gift && amount === 0 ? '아직 적립된 기금이 없어요.' : `현재 공동 기금: ${money(game.travelFund)}만 원`}</p><button class="primary" id="close-fund" autofocus>확인하고 정산</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="fund-notice" aria-labelledby="fund-title"><p class="popup-traveler">${travelerName}님의 여행</p><h2 id="fund-title">${gift ? '🎁 여행선물' : '💰 여행기금'}</h2><p>${gift ? '여행자들이 모은 기금을 선물로 받아요.' : '다음 여행자를 위해 공동 여행기금을 모아요. 여행선물 칸에 도착하면 적립된 기금을 받을 수 있어요.'}</p><p class="rent-amount">${gift ? '받을 금액' : '납부할 금액'} <strong class="amount-${gift ? 'income' : 'expense'}">${gift ? '+' : '−'}${money(amount)}<small>만 원</small></strong></p><p>${gift && amount === 0 ? '아직 적립된 기금이 없어요.' : `현재 공동 기금: ${money(game.travelFund)}만 원`}</p><button class="primary" id="close-fund" autofocus>확인하고 정산</button></dialog>`);
     const dialog = root.querySelector<HTMLDialogElement>('#fund-notice')!;
     const close = () => {
       if (game !== expectedGame || moving) return;
@@ -216,7 +217,7 @@ function render() {
     dialog.showModal();
   }
   if (islandNotice) {
-    root.insertAdjacentHTML('beforeend', `<dialog id="island-notice" aria-labelledby="island-title"><div class="event-icon" aria-hidden="true">🏝️</div><h2 id="island-title">${escape(islandNotice.title)}</h2><p>${escape(islandNotice.description)}</p>${islandNotice.remaining !== null ? `<p class="island-attempts">남은 탈출 시도 <strong>${islandNotice.remaining}회</strong></p>` : ''}<button class="primary" id="close-island" autofocus>확인</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="island-notice" aria-labelledby="island-title"><div class="event-icon" aria-hidden="true">🏝️</div><p class="popup-traveler">${travelerName}님의 무인도 소식</p><h2 id="island-title">${escape(islandNotice.title)}</h2><p>${escape(islandNotice.description)}</p>${islandNotice.remaining !== null ? `<p class="island-attempts">남은 탈출 시도 <strong>${islandNotice.remaining}회</strong></p>` : ''}<button class="primary" id="close-island" autofocus>확인</button></dialog>`);
     const dialog = root.querySelector<HTMLDialogElement>('#island-notice')!;
     const close = () => dismissDialog(dialog, () => { pendingIslandNotice = null; render(); });
     dialog.querySelector('#close-island')!.addEventListener('click', close);
