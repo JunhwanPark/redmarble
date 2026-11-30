@@ -19,7 +19,8 @@ PC에서 `http://localhost:5173/redmarble/`을 엽니다. 같은 Wi-Fi의 휴대
 npm test        # 게임 규칙 테스트
 npm run build   # TypeScript 검사 + dist 생성
 npm run check   # 테스트 + 빌드
-npm run prepare:photos # 빌드 후 사진 내려받기 (인터넷 필요, 최초 실행은 수 분 소요 가능)
+npm run validate:photos # 모든 도시의 정적 사진·출처·파일 검증
+npm run prepare:photos # 도시/명소 추가 시 누락 사진 준비 (인터넷 필요)
 npm run preview # 사진을 포함한 빌드 결과 확인
 ```
 
@@ -36,7 +37,7 @@ npm run preview # 사진을 포함한 빌드 결과 확인
 3. 이 프로젝트의 파일을 `main` 브랜치에 커밋하고 push합니다. `.github/workflows/ci.yml`과 `package-lock.json`도 포함합니다.
 4. **Actions → Check and deploy to GitHub Pages**에서 `build`, `deploy` 성공을 확인하고 위 주소로 접속합니다.
 
-이후 `main`에 push할 때마다 `npm ci` → 규칙 테스트 → TypeScript 검사 → Vite 빌드 → 사진 다운로드/캐시 복원 → Pages 배포가 자동 실행됩니다. 테스트나 빌드가 실패하면 새 버전은 배포되지 않습니다. PR은 검증만 하고 공개 배포하지 않습니다. 수동 재배포는 Actions의 **Run workflow**에서 `main`을 선택해 실행합니다.
+이후 `main`에 push할 때마다 `npm ci` → 규칙 테스트 → TypeScript 검사 → 전체 도시 사진 검증 → Vite 빌드 → Pages 배포가 자동 실행됩니다. 테스트나 빌드가 실패하면 새 버전은 배포되지 않습니다. PR은 검증만 하고 공개 배포하지 않습니다. 수동 재배포는 Actions의 **Run workflow**에서 `main`을 선택해 실행합니다.
 
 별도 PAT나 저장소 Secret 없이 GitHub가 발급하는 `GITHUB_TOKEN`과 OIDC 권한을 사용합니다. 조직 정책이나 `github-pages` 환경 보호 규칙으로 실행이 제한되면 해당 설정을 확인하세요. `package.json`의 `private: true`는 npm 패키지 게시 방지 설정이며 GitHub 저장소 공개 여부와 무관합니다.
 
@@ -75,7 +76,7 @@ Pages의 Source가 `Deploy from a branch`로 되어 있으면 GitHub의 `pages b
 - 다음 여행자에게 기기를 전달하는 단계와 더블 후 추가 주사위를 준비하는 단계는 2초 후 자동으로 넘어갑니다. 버튼을 누르면 즉시 진행합니다. 더블이면 같은 여행자의 굴리기 단계로 이동하며 주사위는 직접 눌러 굴립니다. 구매·명소 건설 선택, 이동 중에는 카운트하지 않으며 규칙/명소 창이나 백그라운드에서는 잠시 멈춥니다.
 - 구매한 도시는 소유 여행자 색상으로 표시하며, 랜드마크는 해당 도시 칸 바로 옆, 맵 안쪽 빈 공간의 🏛️ 배지로 구분합니다. 아래쪽 도시는 위, 위쪽 도시는 아래, 왼쪽 도시는 오른쪽, 오른쪽 도시는 왼쪽에 표시합니다.
 - 127개 도시마다 실제 건축물·명소 이름을 연결했습니다. 구매·추가 건설·기록에 명소 이름을 표시하며, 지도에서 🏛️를 누르면 이름과 도시·소유자·통행료를 확인합니다. 일부 명소는 도시 인근 관광지를 포함합니다.
-- Actions 빌드 머신에서 Wikipedia/Wikimedia의 대표 사진을 미리 내려받아 게임과 같은 GitHub Pages 주소에 함께 배포합니다. 휴대폰은 Wikipedia API나 Wikimedia 이미지 서버에 직접 연결하지 않습니다. 촬영자·라이선스·원본 출처를 유지하고, 사진을 구하지 못한 도시는 안내를 표시합니다. 처음 준비한 사진은 Actions 캐시로 재사용합니다. 원문·학습 링크는 외부 사이트이므로 지역에 따라 접속되지 않을 수 있습니다.
+- 모든 도시의 Wikipedia/Wikimedia 사진을 `public/photos/`에 미리 준비해 저장소와 GitHub Pages에 함께 배포합니다. 휴대폰은 Wikipedia API나 Wikimedia 이미지 서버에 직접 연결하지 않습니다. 촬영자·라이선스·원본 출처를 유지하며, 한 도시라도 사진이 누락되거나 파일이 손상되면 배포 검증이 실패합니다. 배포 중에는 외부 사진 다운로드가 필요하지 않습니다. 원문·학습 링크는 외부 사이트이므로 지역에 따라 접속되지 않을 수 있습니다.
 - 모바일 진행 화면은 보드 아래에 플레이어 정보를 2열로 압축하고 조작 버튼·구매 금액을 하단에 고정합니다. 여행 기록은 펼쳐 볼 수 있으며, 준비 화면에서는 이름·인원 설정을 먼저 표시합니다.
 - 게임 중 스페이스 키로 현재 여행자 색상의 행동 버튼 실행(주사위 / 구매 / 다음 차례). 길게 눌러도 한 번만 실행하며, 이름 입력·규칙 창·다른 버튼에 포커스가 있을 때는 해당 조작을 우선합니다.
 
@@ -100,9 +101,11 @@ src/game.ts       순수 게임 규칙과 상태 전이
 src/events.ts     중복 없는 이벤트 카드 30종과 덱 섞기
 src/cities.ts     나라·도시 목록과 중복 없는 무작위 선정
 src/landmarks.ts  도시별 건축물·명소 이름
-src/photos.ts     빌드 시 공개 사진 조회·출처 확인
+src/photos.ts     사진 준비 시 공개 사진 조회·출처 확인
 src/packaged-photos.ts  플레이 중 같은 사이트의 정적 사진 조회
-scripts/prepare-photos.mjs  사진 다운로드·캐시·배포 목록 생성
+public/photos/    모든 도시의 사진·출처 목록 (저장소에 포함)
+scripts/prepare-photos.mjs  누락 사진 다운로드·정적 목록 생성
+scripts/validate-photos.mjs  전체 도시 사진 검증
 src/main.ts       화면과 입력 처리
 src/style.css     화면 스타일
 tests/           게임 규칙 테스트
@@ -114,10 +117,10 @@ Vite + TypeScript를 사용합니다. UI와 순수 게임 규칙을 분리해 �
 
 ## 모바일 수동 검증
 
-사진은 가로 320px 썸네일을 요청해 다운로드 용량을 줄입니다(제공 서버의 규격에 따라 실제 크기는 다를 수 있습니다). 해상도는 캐시 파일 이름에도 반영하므로 기존 고해상도 사진이 그대로 재사용되지 않습니다. 이 변경의 첫 배포에서는 사진을 다시 준비합니다.
+사진은 가로 320px 썸네일을 요청해 다운로드 용량을 줄입니다(제공 서버의 규격에 따라 실제 크기는 다를 수 있습니다). 파일 이름에는 도시·명소·요청 해상도가 반영됩니다. 메타데이터 목록은 서버의 최신 버전을 확인하고, 일시적인 이미지 로드 실패는 한 번 재시도합니다.
 
 360px / 390px / 430px 모바일 화면, 767px / 768px 전환 경계와 태블릿·PC 화면을 확인합니다. 준비 화면에서는 판 크기가 전환되고, 진행 중에는 회전·창 크기 변경에도 도시·소유권·현재 위치가 유지되는지 확인합니다. 이름 12자, 4명 같은 칸 도착, 구매·건너뛰기, 통행료, 승리 후 재시작, 규칙 창 스크롤과 닫기를 확인하세요. iOS Safari와 Android Chrome 실기기 검증은 별도로 필요합니다.
 
 사진 조회 구현 참고: [MediaWiki PageImages](https://www.mediawiki.org/wiki/Extension:PageImages#API), [Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo), [CORS](https://www.mediawiki.org/wiki/API:Cross-site_requests).
 
-사진을 포함해 로컬 확인하려면 `npm run build` 후 `npm run prepare:photos`, `npm run preview` 순서로 실행하세요. `build`는 dist를 다시 생성하므로 사진 준비는 항상 빌드 뒤에 실행합니다. 개발 서버에서는 사진 패키지가 없을 수 있으며 사진 안내만 표시됩니다. 일부 사진 다운로드가 실패해도 나머지는 배포하지만, 전체 도시의 70% 미만만 준비되면 배포를 중단합니다. 메타데이터는 묶음 조회하고 일시 실패 시 재시도합니다. 다운로드한 파일은 다음 시도에 재사용합니다. `.photo-cache/`와 `dist/photos/`는 커밋하지 않습니다.
+개발 서버에서도 저장소의 `public/photos/`를 바로 사용합니다. 빌드 확인은 `npm run check` → `npm run preview` 순서입니다. 새 도시나 명소를 추가하면 `npm run prepare:photos`로 누락 사진을 준비한 뒤 `npm run check`를 실행하고, 생성된 `public/photos/` 파일을 코드와 함께 커밋하세요. 명소 → 도시 → 연결된 영어 문서의 사진을 순서대로 시도하며, 모호한 문서는 준비 스크립트의 명시적 대체 문서 목록으로 보완합니다. 일시적인 다운로드 실패를 재시도하고, 끝내 준비되지 않은 도시가 있으면 성공으로 처리하지 않습니다. `.photo-cache/`와 `dist/`는 커밋하지 않습니다.

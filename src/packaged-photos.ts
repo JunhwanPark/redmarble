@@ -6,7 +6,7 @@ const catalogs = new Map<string, PhotoCatalog>();
 export async function loadPackagedPhoto(city: string, landmark: string | undefined, signal: AbortSignal, base: string, fetcher: typeof fetch = fetch): Promise<DestinationPhoto | null> {
   let catalog = catalogs.get(base);
   if (!catalog) {
-    const response = await fetcher(`${base}photos/index.json`, { signal, credentials: 'omit' });
+    const response = await fetcher(`${base}photos/index.json`, { signal, credentials: 'omit', cache: 'no-cache' });
     if (!response.ok) return null;
     catalog = await response.json() as PhotoCatalog;
     if (!catalog.photos || typeof catalog.photos !== 'object') return null;

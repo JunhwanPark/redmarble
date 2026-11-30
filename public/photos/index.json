@@ -1,0 +1,1274 @@
+{
+  "photos": {
+    "서울": {
+      "url": "photos/a6d2d0bb1fbb107161a8.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seoul_Tower_(4394893276).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/YTN%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C",
+      "title": "YTN서울타워",
+      "artist": "Christopher from Shanghai, China",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "N서울타워"
+    },
+    "부산": {
+      "url": "photos/9531b99b275e7bd5ee85.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gwangan_Bridge1.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B4%91%EC%95%88%EB%8C%80%EA%B5%90",
+      "title": "광안대교",
+      "artist": "Glabb",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Gwangan_Bridge1.jpg",
+      "landmark": "광안대교"
+    },
+    "제주": {
+      "url": "photos/1417ff7f953de48a92ac.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89_%EC%B2%9C%EC%97%B0%EB%B3%B4%ED%98%B8%EA%B5%AC%EC%97%AD_2019%EB%85%84_%EC%B4%AC%EC%98%81(%EC%B6%9C%EC%B2%98_%EB%AC%B8%ED%99%94%EC%9E%AC%EC%B2%AD_%EB%8C%80%EB%B3%80%EC%9D%B8%EC%8B%A4).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89",
+      "title": "성산일출봉",
+      "artist": "국가유산청",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "성산일출봉"
+    },
+    "경주": {
+      "url": "photos/9c60818e6f24c45dd31b.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cheomseongdae-1.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%B2%A8%EC%84%B1%EB%8C%80",
+      "title": "첨성대",
+      "artist": "Zsinj",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "첨성대"
+    },
+    "도쿄": {
+      "url": "photos/aa620d57c56d4307bb6a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_M4854.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8F%84%EC%BF%84_%ED%83%80%EC%9B%8C",
+      "title": "도쿄 타워",
+      "artist": "기계가 읽을 수 있는 저자가 제공되지 않았으나, Fg2(으)로 추정됨 (저작권 주장에 근거함)",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_M4854.jpg",
+      "landmark": "도쿄타워"
+    },
+    "오사카": {
+      "url": "photos/d9775860f41240d9b148.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_02bs3200.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%98%A4%EC%82%AC%EC%B9%B4%EC%84%B1",
+      "title": "오사카성",
+      "artist": "663highland",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "landmark": "오사카성"
+    },
+    "교토": {
+      "url": "photos/cfc694e4230ab49f2f70.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kinkaku-ji_the_Golden_Temple_in_Kyoto_overlooking_the_lake_-_high_rez.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A1%9C%EC%BF%A0%EC%98%A8%EC%A7%80",
+      "title": "로쿠온지",
+      "artist": "Jaycangel",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "금각사"
+    },
+    "삿포로": {
+      "url": "photos/d4f74a1643fabc1dc970.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20200119_Sapporo_Clock_Tower.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%82%BF%ED%8F%AC%EB%A1%9C%EC%8B%9C_%EC%8B%9C%EA%B3%84%ED%83%91",
+      "title": "삿포로시 시계탑",
+      "artist": "Balon Greyjoy",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:20200119_Sapporo_Clock_Tower.jpg",
+      "landmark": "삿포로 시계탑"
+    },
+    "타이베이": {
+      "url": "photos/d57b0ba64feb30dfd8a5.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taipei_Skyline_2022.06.29.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%83%80%EC%9D%B4%EB%B2%A0%EC%9D%B4%EC%8B%9C",
+      "title": "타이베이시",
+      "artist": "毛貓大少爺",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "landmark": "타이베이 101"
+    },
+    "가오슝": {
+      "url": "photos/fda521e897a5be1c9801.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kaohsiung_skyline_2020_May.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B0%80%EC%98%A4%EC%8A%9D%EC%8B%9C",
+      "title": "가오슝시",
+      "artist": "ABOVE THE SKY",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "용호탑"
+    },
+    "베이징": {
+      "url": "photos/829a629274e01be74b85.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_(20241127120000).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9E%90%EA%B8%88%EC%84%B1",
+      "title": "자금성",
+      "artist": "N509FZ",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "자금성"
+    },
+    "상하이": {
+      "url": "photos/3de54787e42da378c9b0.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Huangpu_River_-_Flickr_-_Thiago_Hirai.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8F%99%EB%B0%A9%EB%AA%85%EC%A3%BC%ED%83%91",
+      "title": "동방명주탑",
+      "artist": "Thiago Hirai from Seattle, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "동방명주"
+    },
+    "청두": {
+      "url": "photos/5011d0c844e45c5cd40a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Temple_of_Marquis_Wu,_Chengdu,_Oct-2019_05.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%AC%B4%ED%9B%84%EC%82%AC",
+      "title": "무후사",
+      "artist": "Mitch Altman",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "landmark": "무후사"
+    },
+    "울란바토르": {
+      "url": "photos/91011fae882998e151a5.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gandantegchinlen_Monastery_(2024).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B0%84%EB%8B%A8_%EC%82%AC%EC%9B%90",
+      "title": "간단 사원",
+      "artist": "Chongkian",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "간단사원"
+    },
+    "마닐라": {
+      "url": "photos/8643609d60c3bdc82f84.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ph_locator_ncr_manila.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A7%88%EB%8B%90%EB%9D%BC",
+      "title": "마닐라",
+      "artist": "Eugene Alvin Villar (seav)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "산아구스틴 성당"
+    },
+    "세부": {
+      "url": "photos/d9723ffe07be44070427.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ph_locator_cebu_cebu.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%84%B8%EB%B6%80",
+      "title": "세부",
+      "artist": "Mike Gonzalez (TheCoffee)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Ph_locator_cebu_cebu.png",
+      "landmark": "마젤란의 십자가"
+    },
+    "싱가포르": {
+      "url": "photos/ee207f9e4ca6222815d6.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Singapore_Merlion_BCT.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A9%80%EB%9D%BC%EC%9D%B4%EC%96%B8",
+      "title": "멀라이언",
+      "artist": "Bjørn Christian Tørrissen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "머라이언"
+    },
+    "방콕": {
+      "url": "photos/0fa9fd0efebdcdbcb10a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%99%93_%EC%95%84%EB%A3%AC",
+      "title": "왓 아룬",
+      "artist": "Mastertongapollo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "왓아룬"
+    },
+    "치앙마이": {
+      "url": "photos/d77de3e31ce07b580571.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chiang_Mai_City.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%B9%98%EC%95%99%EB%A7%88%EC%9D%B4",
+      "title": "치앙마이",
+      "artist": "This image was created by Khemkhaeng",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "왓프라싱"
+    },
+    "하노이": {
+      "url": "photos/b32baad33b7b26800490.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Confucius_temple_1912.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%AC%B8%EB%AC%98",
+      "title": "문묘",
+      "artist": "From \"Madrolle's Guide Books: Northern China, The Valley of the Blue River, Korea.\" Hachette & Company, 1912. Image from the Perry-Castañeda Library Map Collection, Courtesy of the University of Texas Libraries, The University of Texas at Austin.",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Confucius_temple_1912.jpg",
+      "landmark": "문묘"
+    },
+    "다낭": {
+      "url": "photos/9da98ffd0b4dad6f3c78.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Han_River_Bridge_in_Vietnam_Night_View.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8B%A4%EB%82%AD",
+      "title": "다낭",
+      "artist": "kizamaya",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "용다리"
+    },
+    "호찌민": {
+      "url": "photos/c134a75c8d1dc4385452.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palacio_de_la_Reunificaci%C3%B3n,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_03.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8F%85%EB%A6%BD%EA%B6%81",
+      "title": "독립궁",
+      "artist": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "통일궁"
+    },
+    "자카르타": {
+      "url": "photos/37190a8980ef8aeeccc4.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bundaran_Hotel_Indonesia_(2025)_(cropped).jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Jakarta",
+      "title": "Jakarta",
+      "artist": "Medelam",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "landmark": "모나스 기념탑"
+    },
+    "덴파사르": {
+      "url": "photos/4b3e72fe3f6c6c209a29.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Denpasar_Montage.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8D%B4%ED%8C%8C%EC%82%AC%EB%A5%B4",
+      "title": "덴파사르",
+      "artist": "File:Aerial view of Bajra Sandhi Monument Denpasar Bali Indonesia.jpg: trezy humanoiz from Denpasar, Indonesia\nFile:Bali Denpasar Museum.jpg: VasenkaPhotography\nFile:Official Building Denpasar.jpg: Everyone Sinks Starco\nFile:McDonald's (26768022835).jpg: BxHxTxCx (using album)\nFile:KFC (26742837076).jpg: BxHxTxCx (using album)\nFile:Cellular City Denpasar (26723228291).jpg: BxHxTxCx (using album)\nderivative work: Badpuccini",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "바즈라 산디 기념비"
+    },
+    "쿠알라룸푸르": {
+      "url": "photos/305a9fcdccadf7e3a186.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bukit_Bintang_Junction_in_2023.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BF%A0%EC%95%8C%EB%9D%BC%EB%A3%B8%ED%91%B8%EB%A5%B4",
+      "title": "쿠알라룸푸르",
+      "artist": "Renek78",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bukit_Bintang_Junction_in_2023.jpg",
+      "landmark": "페트로나스 트윈타워"
+    },
+    "조지타운": {
+      "url": "photos/bb6a34a7b4821c0ba36f.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cheong_Fatt_Tze_Mansion_(I).jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Cheong_Fatt_Tze_Mansion",
+      "title": "Cheong Fatt Tze Mansion",
+      "artist": "This Photo was taken by Supanut Arunoprayote.\n\nFeel free to use any of my images, but please mention me as the author and may send me a message.  (สามารถใช้ภาพได้อิสระ แต่กรุณาใส่เครดิตผู้ถ่ายและอาจส่งข้อความบอกกล่าวด้วย) \n\n\n\nPlease do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source. This ensures that the changes are preserved.Please if you think that any changes should be required, please inform the author.Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "landmark": "청팟츠 맨션"
+    },
+    "프놈펜": {
+      "url": "photos/6bec60279e92fc2e04b9.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_Palais_Royal_(Phnom_Penh)_(6997773481).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%94%84%EB%86%88%ED%8E%9C_%EC%99%95%EA%B6%81",
+      "title": "프놈펜 왕궁",
+      "artist": "Jean-Pierre Dalbéra from Paris, France",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "프놈펜 왕궁"
+    },
+    "시엠레아프": {
+      "url": "photos/1a5befec29d5a7a74115.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ankor_Wat_temple.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%99%EC%BD%94%EB%A5%B4_%EC%99%80%ED%8A%B8",
+      "title": "앙코르 와트",
+      "artist": "Kheng Vungvuthy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "앙코르와트"
+    },
+    "비엔티안": {
+      "url": "photos/ab88732c4c28031c54bd.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pha_That_Luang,_Vientiane,_Laos.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%8C%8C%ED%83%93%EB%A3%A8%EC%95%99",
+      "title": "파탓루앙",
+      "artist": "Aaron Smith from London, United Kingdom",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "파탓루앙"
+    },
+    "루앙프라방": {
+      "url": "photos/fcdb734a35ff202b0ec8.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luang_Prabang_Rue.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A3%A8%EC%95%99%ED%94%84%EB%9D%BC%EB%B0%A9",
+      "title": "루앙프라방",
+      "artist": "Alcyon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "왓시엥통"
+    },
+    "델리": {
+      "url": "photos/317e98c5ee70f6fed46a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:India_Gate_in_New_Delhi_03-2016.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9D%B8%EB%8F%84%EB%AC%B8_(%EB%8D%B8%EB%A6%AC)",
+      "title": "인도문 (델리)",
+      "artist": "A.Savin",
+      "license": "FAL",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:India_Gate_in_New_Delhi_03-2016.jpg",
+      "landmark": "인디아 게이트"
+    },
+    "뭄바이": {
+      "url": "photos/33d88ca42be3cf04321d.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marine_Lines_Mumbai_2021.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%AD%84%EB%B0%94%EC%9D%B4",
+      "title": "뭄바이",
+      "artist": "Dr Vikramjit Kakati",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "게이트웨이 오브 인디아"
+    },
+    "자이푸르": {
+      "url": "photos/77aa36665326861d83e7.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_(July_2022)_-_img_01.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%95%98%EC%99%80%EB%A7%88%ED%95%A0",
+      "title": "하와마할",
+      "artist": "Chainwit.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "하와마할"
+    },
+    "카트만두": {
+      "url": "photos/767dbc034b5287e55e19.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kathmandu_collage.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%B9%B4%ED%8A%B8%EB%A7%8C%EB%91%90",
+      "title": "카트만두",
+      "artist": "See above for details of individual images, collage by Ruhrfisch (talk)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "스와얌부나트"
+    },
+    "포카라": {
+      "url": "photos/f060073796f36ef14f9a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pokhara_Valley.jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Pokhara",
+      "title": "Pokhara",
+      "artist": "Utsab Raj Giri",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "페와호수"
+    },
+    "콜롬보": {
+      "url": "photos/2d416f5d49f097033e31.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colombo_city_skyline_at_night.png",
+      "articleUrl": "https://en.wikipedia.org/wiki/Colombo",
+      "title": "Colombo",
+      "artist": "Gihanud2001",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Colombo_city_skyline_at_night.png",
+      "landmark": "로터스타워"
+    },
+    "캔디": {
+      "url": "photos/fba8c8d6a2485767e1b2.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:SL_Kandy_asv2020-01_img33_Sacred_Tooth_Temple.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B6%88%EC%B9%98%EC%82%AC",
+      "title": "불치사",
+      "artist": "A.Savin",
+      "license": "FAL",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:SL_Kandy_asv2020-01_img33_Sacred_Tooth_Temple.jpg",
+      "landmark": "불치사"
+    },
+    "말레": {
+      "url": "photos/843c164b7e36154ad914.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Male-total.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A7%90%EB%A0%88",
+      "title": "말레",
+      "artist": "Shahee Ilyas",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Male-total.jpg",
+      "landmark": "금요 모스크"
+    },
+    "두바이": {
+      "url": "photos/dbec17b36d149a5f5554.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B6%80%EB%A5%B4%EC%A6%88_%ED%95%A0%EB%A6%AC%ED%8C%8C",
+      "title": "부르즈 할리파",
+      "artist": "imran shahabuddin",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "부르즈 할리파"
+    },
+    "아부다비": {
+      "url": "photos/1fe65d3d5a70c0b28937.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abu_dhabi_skylines_2014.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%84%EB%B6%80%EB%8B%A4%EB%B9%84",
+      "title": "아부다비",
+      "artist": "Wadiia",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "셰이크 자이드 모스크"
+    },
+    "도하": {
+      "url": "photos/189cfb528b7243a8fd48.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Doha_montage.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8F%84%ED%95%98",
+      "title": "도하",
+      "artist": "amjra",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "landmark": "이슬람 미술관"
+    },
+    "무스카트": {
+      "url": "photos/059eb1533cbe37eed738.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al-Khuwair,_Muscat.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%AC%B4%EC%8A%A4%EC%B9%B4%ED%8A%B8",
+      "title": "무스카트",
+      "artist": "Joe Castleman",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "술탄 카부스 모스크"
+    },
+    "암만": {
+      "url": "photos/3eef12d06972e180ce48.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amman_Citadel.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%94%EB%A7%8C_%EC%84%B1%EC%B1%84",
+      "title": "암만 성채",
+      "artist": "David Bjorgen",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "landmark": "암만 성채"
+    },
+    "이스탄불": {
+      "url": "photos/fac0d05635b7a2276ed7.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%84%EC%95%BC_%EC%86%8C%ED%94%BC%EC%95%84",
+      "title": "아야 소피아",
+      "artist": "Arild Vågen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "아야소피아"
+    },
+    "앙카라": {
+      "url": "photos/c5dba428160f52351978.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ataturk%27s_Mausoleum_(6225341313).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%84%EB%8A%90%ED%8A%B8%EC%B9%B4%EB%B9%84%EB%A5%B4",
+      "title": "아느트카비르",
+      "artist": "William Neuheisel from DC, US",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "아느트카비르"
+    },
+    "트빌리시": {
+      "url": "photos/55fa87d916d386e5c284.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20110421_Tbilisi_Georgia_Panoramic.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%8A%B8%EB%B9%8C%EB%A6%AC%EC%8B%9C",
+      "title": "트빌리시",
+      "artist": "User:Ggia",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "나리칼라 요새"
+    },
+    "타슈켄트": {
+      "url": "photos/51c4d827ec6cf0621af9.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vue_de_l%27Aqua-Park_-_Tachkent.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%83%80%EC%8A%88%EC%BC%84%ED%8A%B8",
+      "title": "타슈켄트",
+      "artist": "원래 올린이는 프랑스어 위키백과의 Atilin",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Vue_de_l%27Aqua-Park_-_Tachkent.jpg",
+      "landmark": "초르수 바자르"
+    },
+    "사마르칸트": {
+      "url": "photos/ce031bee0d2f712e6bca.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Registan_square2014.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A0%88%EA%B8%B0%EC%8A%A4%ED%83%84",
+      "title": "레기스탄",
+      "artist": "Bobyrr",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "레기스탄 광장"
+    },
+    "카이로": {
+      "url": "photos/c1355d75c66882b218fe.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Egyptian_Museum.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%A7%91%ED%8A%B8_%EB%B0%95%EB%AC%BC%EA%B4%80",
+      "title": "이집트 박물관",
+      "artist": "Bs0u10e01",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "landmark": "이집트 박물관"
+    },
+    "룩소르": {
+      "url": "photos/6b44f300c5d3b45a5482.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pylons_and_obelisk_Luxor_temple.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A3%A9%EC%86%8C%EB%A5%B4_%EC%8B%A0%EC%A0%84",
+      "title": "룩소르 신전",
+      "artist": "Ad Meskens",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "룩소르 신전"
+    },
+    "마라케시": {
+      "url": "photos/e16ef549b4345422778a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marrakech_banner.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9E%90%EB%A7%88%EC%97%98%ED%94%84%EB%82%98",
+      "title": "자마엘프나",
+      "artist": "Maroc_Marrakech_Jemaa-el-Fna_Luc_Viatour.JPG: Lviatour\nderivative work: Massimo Telò",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Marrakech_banner.jpg",
+      "landmark": "제마엘프나 광장"
+    },
+    "카사블랑카": {
+      "url": "photos/2b6b691a708202acb456.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunshine_on_mosque_Hassan_II_in_Casablanca,_Morocco_-_Flickr_-_Milamber%27s_portfolio.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%95%98%EC%82%B0_2%EC%84%B8_%EB%AA%A8%EC%8A%A4%ED%81%AC",
+      "title": "하산 2세 모스크",
+      "artist": "Milamber's portfolio",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "하산 2세 모스크"
+    },
+    "튀니스": {
+      "url": "photos/b012df96cbbfd73b66f1.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bardo_from_parking.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B0%94%EB%A5%B4%EB%8F%84_%EA%B5%AD%EB%A6%BD%EB%B0%95%EB%AC%BC%EA%B4%80",
+      "title": "바르도 국립박물관",
+      "artist": "루마니아어 위키백과의 Tico",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bardo_from_parking.jpg",
+      "landmark": "바르도 박물관"
+    },
+    "나이로비": {
+      "url": "photos/a542cba774bee0b22304.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nairobi_Montage_A.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%82%98%EC%9D%B4%EB%A1%9C%EB%B9%84",
+      "title": "나이로비",
+      "artist": "Southlondoneye (talk) 20:30, 29 March 2015 (UTC)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "케냐 국립박물관"
+    },
+    "다르에스살람": {
+      "url": "photos/8a17b045fc101acc0a22.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_of_Tanzania.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8B%A4%EB%A5%B4%EC%97%90%EC%8A%A4%EC%82%B4%EB%9E%8C",
+      "title": "다르에스살람",
+      "artist": "Fanny Schertzer",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "landmark": "아스카리 기념비"
+    },
+    "케이프타운": {
+      "url": "photos/5257affdb4209ce5a445.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_Town_Montage_2015.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BC%80%EC%9D%B4%ED%94%84%ED%83%80%EC%9A%B4",
+      "title": "케이프타운",
+      "artist": "File:Cape Town Skyline of CBD at Dusk.jpg - SkyPixels\nFile:Strand Western Cape and Golf Club.jpg - SkyPixels\nFile:Clifton Beachs.jpg - SkyPixels\nFile:Port of Cape Town.jpg - SkyPixels\nCity Hall, Darling Street, Cape Town WLM 2013 v3.JPG - Discott\nFile:Table_Mountain-010.jpg - Leo za1",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "테이블 마운틴"
+    },
+    "요하네스버그": {
+      "url": "photos/29fdcbeaebf02dd40b0f.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Montage_Johannesburg.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9A%94%ED%95%98%EB%84%A4%EC%8A%A4%EB%B2%84%EA%B7%B8",
+      "title": "요하네스버그",
+      "artist": "Mr.Jhosimar",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "넬슨 만델라 광장"
+    },
+    "안타나나리보": {
+      "url": "photos/ae56839d47e5a337c181.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lake_Anosy,_Central_Antananarivo,_Capital_of_Madagascar,_Photo_by_Sascha_Grabow.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%88%ED%83%80%EB%82%98%EB%82%98%EB%A6%AC%EB%B3%B4",
+      "title": "안타나나리보",
+      "artist": "Sascha Grabow www.saschagrabow.com",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "로바 왕궁"
+    },
+    "포트루이스": {
+      "url": "photos/4bdbd11e74feaf19ee62.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mauritius_23.08.2009_06-08-12.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%8F%AC%ED%8A%B8%EB%A3%A8%EC%9D%B4%EC%8A%A4",
+      "title": "포트루이스",
+      "artist": "Simisa (토론 · 기여)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "아프라바시 가트"
+    },
+    "아테네": {
+      "url": "photos/9ed7a9b24a18af3efdea.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%8C%8C%EB%A5%B4%ED%85%8C%EB%85%BC_%EC%8B%A0%EC%A0%84",
+      "title": "파르테논 신전",
+      "artist": "Steve Swayne",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "파르테논 신전"
+    },
+    "테살로니키": {
+      "url": "photos/a830ca8424a4ad3bfe5d.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tower_of_London_White_Tower.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%99%94%EC%9D%B4%ED%8A%B8_%ED%83%80%EC%9B%8C",
+      "title": "화이트 타워",
+      "artist": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "화이트 타워"
+    },
+    "로마": {
+      "url": "photos/8b1221557fba184a2337.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BD%9C%EB%A1%9C%EC%84%B8%EC%9B%80",
+      "title": "콜로세움",
+      "artist": "FeaturedPics",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "콜로세움"
+    },
+    "베네치아": {
+      "url": "photos/fa3c0ff0d151ded35ba7.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rialto_Bridge_at_night1.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A6%AC%EC%95%8C%ED%86%A0_%EB%8B%A4%EB%A6%AC",
+      "title": "리알토 다리",
+      "artist": "Livioandronico2013",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "리알토 다리"
+    },
+    "피렌체": {
+      "url": "photos/93887ab639873171c632.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Florence_Duomo_from_Michelangelo_hill.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%94%BC%EB%A0%8C%EC%B2%B4_%EB%8C%80%EC%84%B1%EB%8B%B9",
+      "title": "피렌체 대성당",
+      "artist": "Petar Milošević",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "피렌체 대성당"
+    },
+    "파리": {
+      "url": "photos/562ac913c786d79ffb55.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_(cropped).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%97%90%ED%8E%A0%ED%83%91",
+      "title": "에펠탑",
+      "artist": "Benh LIEU SONG",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_(cropped).jpg",
+      "landmark": "에펠탑"
+    },
+    "니스": {
+      "url": "photos/21b9cabab80e3cf078e3.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nice-night-view-with-blurred-cars_1200x900.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%94%84%EB%A1%AC%EB%82%98%EB%93%9C%EB%8D%B0%EC%9E%A5%EA%B8%80%EB%A0%88",
+      "title": "프롬나드데장글레",
+      "artist": "W. M. Connolley",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Nice-night-view-with-blurred-cars_1200x900.jpg",
+      "landmark": "프롬나드 데 장글레"
+    },
+    "리옹": {
+      "url": "photos/9531955828a3b3711167.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lyon-Paysages.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A6%AC%EC%98%B9",
+      "title": "리옹",
+      "artist": "Micka13, Elwood j blues, Qmin, TwoWings, Tibidibtibo, edwin.11, Basilio, Samolymp",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "푸르비에르 대성당"
+    },
+    "런던": {
+      "url": "photos/d06277b88e145c45da94.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Clock_Tower_-_Palace_of_Westminster,_London_-_September_2006-2.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B9%85_%EB%B2%A4",
+      "title": "빅 벤",
+      "artist": "Diliff",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "landmark": "빅벤"
+    },
+    "에든버러": {
+      "url": "photos/82959f42f782a815caf3.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_03.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%97%90%EB%93%A0%EB%B2%84%EB%9F%AC%EC%84%B1",
+      "title": "에든버러성",
+      "artist": "瑞丽江的河水",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "에든버러성"
+    },
+    "베를린": {
+      "url": "photos/6ac236e8d568992622e9.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Berlin_Brandenburger_Tor_Abend.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B8%8C%EB%9E%80%EB%8D%B4%EB%B6%80%EB%A5%B4%ED%81%AC_%EB%AC%B8",
+      "title": "브란덴부르크 문",
+      "artist": "Pedelecs (토론 · 기여)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "브란덴부르크 문"
+    },
+    "뮌헨": {
+      "url": "photos/c6f5c3b9838248b8e2fc.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Munchen_collage.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%AE%8C%ED%97%A8",
+      "title": "뮌헨",
+      "artist": "Alphasinus",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "신시청사"
+    },
+    "마드리드": {
+      "url": "photos/dd31bb3e3e43f2a2499c.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Royal_Palace_of_Madrid_02.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A7%88%EB%93%9C%EB%A6%AC%EB%93%9C_%EC%99%95%EA%B6%81",
+      "title": "마드리드 왕궁",
+      "artist": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "마드리드 왕궁"
+    },
+    "바르셀로나": {
+      "url": "photos/b9d51b292352dfdfc22e.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:SF_maig_2_cropped.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%82%AC%EA%B7%B8%EB%9D%BC%EB%8B%A4_%ED%8C%8C%EB%B0%80%EB%A6%AC%EC%95%84",
+      "title": "사그라다 파밀리아",
+      "artist": "Canaan",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "사그라다 파밀리아"
+    },
+    "리스본": {
+      "url": "photos/49833c36cffbcb1c4059.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lisboa_Lisbon_Lissabon.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B2%A8%EB%A0%9D%ED%83%91",
+      "title": "벨렝탑",
+      "artist": "Bert K.",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "벨렝탑"
+    },
+    "포르투": {
+      "url": "photos/c6709a80912be9419bce.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Puente_Don_Luis_I,_Oporto,_Portugal,_2012-05-09,_DD_13.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%8F%99_%EB%A3%A8%EC%9D%B4%EC%8A%A4_%EB%8B%A4%EB%A6%AC",
+      "title": "동 루이스 다리",
+      "artist": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "동 루이스 1세 다리"
+    },
+    "프라하": {
+      "url": "photos/2659574468f7aa7b5cc9.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prague_07-2016_View_from_Petrinska_Tower_img2.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%B9%B4%EB%A5%BC%EA%B5%90",
+      "title": "카를교",
+      "artist": "A.Savin",
+      "license": "FAL",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Prague_07-2016_View_from_Petrinska_Tower_img2.jpg",
+      "landmark": "카를교"
+    },
+    "암스테르담": {
+      "url": "photos/0e287f7b1186b3be504c.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palacio_Real,_%C3%81msterdam,_Pa%C3%ADses_Bajos,_2016-05-30,_DD_07-09_HDR.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%94%EC%8A%A4%ED%85%8C%EB%A5%B4%EB%8B%B4_%EC%99%95%EA%B6%81",
+      "title": "암스테르담 왕궁",
+      "artist": "Diego Delso",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "암스테르담 왕궁"
+    },
+    "로테르담": {
+      "url": "photos/f885be68d892a96226af.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Erasmusbrug_seen_from_Euromast.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A1%9C%ED%85%8C%EB%A5%B4%EB%8B%B4",
+      "title": "로테르담",
+      "artist": "Mlefter",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "에라스무스 다리"
+    },
+    "브뤼셀": {
+      "url": "photos/419bab5462b862a675af.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Heizel_(Brussel).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%84%ED%86%A0%EB%AF%B8%EC%9B%80",
+      "title": "아토미움",
+      "artist": "Filharmoniker",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "아토미움"
+    },
+    "브뤼허": {
+      "url": "photos/520c34235740e9b85023.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bruggewasser.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B8%8C%EB%A4%BC%ED%97%88",
+      "title": "브뤼허",
+      "artist": "Richardfabi 10:31, 10 September 2006 (UTC)",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bruggewasser.jpg",
+      "landmark": "브뤼허 종루"
+    },
+    "취리히": {
+      "url": "photos/71708001af71395fa0a2.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grossmunster_church.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B7%B8%EB%A1%9C%EC%8A%A4%EB%AE%8C%EC%8A%A4%ED%84%B0",
+      "title": "그로스뮌스터",
+      "artist": "기계가 읽을 수 있는 저자가 제공되지 않았으나, Paranoid(으)로 추정됨 (저작권 주장에 근거함)",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Grossmunster_church.jpg",
+      "landmark": "그로스뮌스터"
+    },
+    "제네바": {
+      "url": "photos/4358bed20f61bbfea4f9.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palace_of_Nations_Geneva_20102014_02.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%A0%9C%EB%84%A4%EB%B0%94",
+      "title": "제네바",
+      "artist": "Vassil",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Palace_of_Nations_Geneva_20102014_02.jpg",
+      "landmark": "제토 분수"
+    },
+    "빈": {
+      "url": "photos/f5e62b20779441179e05.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%95%84%EB%A6%84%EB%8B%A4%EC%9A%B4_%EC%89%94%EB%B6%80%EB%A5%B8.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%87%A4%EB%B8%8C%EB%A3%AC%EA%B6%81",
+      "title": "쇤브룬궁",
+      "artist": "Hyunah Kim",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "쇤브룬 궁전"
+    },
+    "잘츠부르크": {
+      "url": "photos/31c5b4e7f41dde133a77.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:SalzburgVonDerGersbergalm.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%98%B8%EC%97%94%EC%9E%98%EC%B8%A0%EB%B6%80%EB%A5%B4%ED%81%AC%EC%84%B1",
+      "title": "호엔잘츠부르크성",
+      "artist": "Joergsam",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "호엔잘츠부르크성"
+    },
+    "부다페스트": {
+      "url": "photos/bd66ec71bfa36c5ced6c.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190503_Hungarian_Parliament_Building_1814_2263_DxO.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B5%AD%ED%9A%8C%EC%9D%98%EC%82%AC%EB%8B%B9_(%ED%97%9D%EA%B0%80%EB%A6%AC)",
+      "title": "국회의사당 (헝가리)",
+      "artist": "Jakub Hałun",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "헝가리 국회의사당"
+    },
+    "바르샤바": {
+      "url": "photos/355783c43a8aa9570444.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Warsaw_07-13_img04_Palace_Square.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B0%94%EB%A5%B4%EC%83%A4%EB%B0%94_%EC%99%95%EA%B6%81",
+      "title": "바르샤바 왕궁",
+      "artist": "A.Savin",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "바르샤바 왕궁"
+    },
+    "크라쿠프": {
+      "url": "photos/7f33224254c611695afd.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Krakow_-_Wawel_-_nocny_pejzaz_02.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B0%94%EB%B2%A8%EC%84%B1",
+      "title": "바벨성",
+      "artist": "Jar.ciurus",
+      "license": "CC BY-SA 3.0 pl",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en",
+      "landmark": "바벨성"
+    },
+    "자그레브": {
+      "url": "photos/434abea460e299f95f07.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zagreb_(29255640143).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9E%90%EA%B7%B8%EB%A0%88%EB%B8%8C",
+      "title": "자그레브",
+      "artist": "Nick Savchenko from Kiev, Ukraine",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "landmark": "성 마르코 성당"
+    },
+    "두브로브니크": {
+      "url": "photos/259b4563c3cd2afb5627.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dubrovnik,_Croatia_From_Fort_Lovrijenac.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%91%90%EB%B8%8C%EB%A1%9C%EB%B8%8C%EB%8B%88%ED%81%AC_%EC%84%B1%EB%B2%BD",
+      "title": "두브로브니크 성벽",
+      "artist": "Akampfer",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "두브로브니크 성벽"
+    },
+    "코펜하겐": {
+      "url": "photos/833ef6a3097159ab28de.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Copenhagen_Collage.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BD%94%ED%8E%9C%ED%95%98%EA%B2%90",
+      "title": "코펜하겐",
+      "artist": "Tivoligardens2.jpg: Malte Hübner\nMarmorkirken_Copenhagen_seen_from_Amalienborg.jpg: Ib Rasmussen\nCopnhagen_Arial_View_Night.jpg: Bill Ebbesen\nChristiansborg_fra_Nikolaj_Kirken.jpg: Mik Hartwell from Copenhagen, Denmark\nderivative work: Moveteam (talk)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "인어공주 동상"
+    },
+    "오슬로": {
+      "url": "photos/e61f1ff74732968e824e.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oper_Oslo_3.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%98%A4%EC%8A%AC%EB%A1%9C_%EC%98%A4%ED%8E%98%EB%9D%BC_%ED%95%98%EC%9A%B0%EC%8A%A4",
+      "title": "오슬로 오페라 하우스",
+      "artist": "Maclovely",
+      "license": "CC BY-SA 3.0 no",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/no/deed.en",
+      "landmark": "오슬로 오페라하우스"
+    },
+    "베르겐": {
+      "url": "photos/c890b5d51529983f23be.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fl%C3%B8yen_view_on_Bergen.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B2%A0%EB%A5%B4%EA%B2%90",
+      "title": "베르겐",
+      "artist": "Tomoyoshi NOGUCHI from OSLO, NORWAY",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "브뤼겐"
+    },
+    "스톡홀름": {
+      "url": "photos/11e1f0658e4551b429f8.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_september_2011.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%8A%A4%ED%86%A1%ED%99%80%EB%A6%84_%EC%8B%9C%EC%B2%AD%EC%82%AC",
+      "title": "스톡홀름 시청사",
+      "artist": "Arild Vågen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "스톡홀름 시청사"
+    },
+    "헬싱키": {
+      "url": "photos/b208479ec85c6f050b50.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Helsinki_uusimaa.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%97%AC%EC%8B%B1%ED%82%A4",
+      "title": "헬싱키",
+      "artist": "Rutlandbaconsouthamptonshakespeare",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "헬싱키 대성당"
+    },
+    "로바니에미": {
+      "url": "photos/8e065180baf968d944bf.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rovaniemi_pajakyla_2.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%82%B0%ED%83%80%ED%81%B4%EB%A1%9C%EC%8A%A4_%EB%A7%88%EC%9D%84",
+      "title": "산타클로스 마을",
+      "artist": "Ulla",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Rovaniemi_pajakyla_2.jpg",
+      "landmark": "산타클로스 마을"
+    },
+    "레이캬비크": {
+      "url": "photos/a5283784b59a9c560b5d.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Reykjavik%27s_church.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%95%A0%EA%B7%B8%EB%A6%BC%EC%8A%A4%ED%82%A4%EB%A5%B4%EC%BA%AC",
+      "title": "할그림스키르캬",
+      "artist": "Someone35",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "할그림스키르캬"
+    },
+    "더블린": {
+      "url": "photos/0b1002a066dc0d2208ab.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dublin_-_aerial_-_2025-07-07_01.jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Dublin",
+      "title": "Dublin",
+      "artist": "瑞丽江的河水",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "트리니티 칼리지"
+    },
+    "뉴욕": {
+      "url": "photos/097436aee0e9967ffd34.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lady_Liberty_under_a_blue_sky_(cropped).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9E%90%EC%9C%A0%EC%9D%98_%EC%97%AC%EC%8B%A0%EC%83%81",
+      "title": "자유의 여신상",
+      "artist": "User:Mcj1800",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "자유의 여신상"
+    },
+    "로스앤젤레스": {
+      "url": "photos/9b922976a968e10a22ab.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Griffith_observatory_2006.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B7%B8%EB%A6%AC%ED%94%BC%EC%8A%A4_%EC%B2%9C%EB%AC%B8%EB%8C%80",
+      "title": "그리피스 천문대",
+      "artist": "Matthew Field",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "landmark": "그리피스 천문대"
+    },
+    "샌프란시스코": {
+      "url": "photos/6bebf24406e7662f401b.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_Emerging_from_Fog,_San_Francisco.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B3%A8%EB%93%A0%EA%B2%8C%EC%9D%B4%ED%8A%B8%EA%B5%90",
+      "title": "골든게이트교",
+      "artist": "Dongmin03",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "landmark": "금문교"
+    },
+    "호놀룰루": {
+      "url": "photos/6c8193746e199d9753e0.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Downtown_Honolulu_from_P%C5%ABowaina_(Punchbowl_Crater).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%98%B8%EB%86%80%EB%A3%B0%EB%A3%A8",
+      "title": "호놀룰루",
+      "artist": "ArdentArbitration",
+      "license": "CC0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Downtown_Honolulu_from_P%C5%ABowaina_(Punchbowl_Crater).jpg",
+      "landmark": "다이아몬드 헤드"
+    },
+    "밴쿠버": {
+      "url": "photos/1c0998476ba7e4fd8219.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Canada_Place_Landing.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BA%90%EB%82%98%EB%8B%A4_%ED%94%8C%EB%A0%88%EC%9D%B4%EC%8A%A4",
+      "title": "캐나다 플레이스",
+      "artist": "Nicolas Untz",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "landmark": "캐나다 플레이스"
+    },
+    "토론토": {
+      "url": "photos/58adfe62d4721beab424.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_Toronto_Harbourfront7.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/CN_%ED%83%80%EC%9B%8C",
+      "title": "CN 타워",
+      "artist": "Wladyslaw",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_Toronto_Harbourfront7.jpg",
+      "landmark": "CN타워"
+    },
+    "퀘벡": {
+      "url": "photos/58f2c6895d42304bc59a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chateau_Frontenac_in_Quebec_City.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%83%A4%ED%86%A0_%ED%94%84%EB%A1%B1%ED%8A%B8%EB%82%99",
+      "title": "샤토 프롱트낙",
+      "artist": "Dylan Kereluk from White Rock, Canada",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "샤토 프롱트낙"
+    },
+    "멕시코시티": {
+      "url": "photos/92340105de6f8c7d11e6.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Montaje_de_CDMX.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A9%95%EC%8B%9C%EC%BD%94%EC%8B%9C%ED%8B%B0",
+      "title": "멕시코시티",
+      "artist": "self.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "소칼로 광장"
+    },
+    "칸쿤": {
+      "url": "photos/41a8c13ab2f5e523ae3b.jpg",
+      "sourceUrl": "https://ko.wikipedia.org/wiki/%ED%8C%8C%EC%9D%BC:Cancun_from_hotel_room(Riu_Cancun).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BA%89%EC%BF%A4",
+      "title": "캉쿤",
+      "artist": "나",
+      "license": "PD",
+      "licenseUrl": "https://ko.wikipedia.org/wiki/%ED%8C%8C%EC%9D%BC:Cancun_from_hotel_room(Riu_Cancun).jpg",
+      "landmark": "엘레이 유적"
+    },
+    "아바나": {
+      "url": "photos/b0189c73e0cbe3e6607a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:CollageHavana.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%95%84%EB%B0%94%EB%82%98",
+      "title": "아바나",
+      "artist": "From top, clockwise:\nFile:Capitolio, Habana (cropped).jpg by Gerry Zambonini\nMuseum_of_Revolution_Cuba.jpg by Paul Mannix\nFile:Havana malecon (cropped).jpg by Lukas Mathis\nFile:Lighthouse of El Morro.jpg by Lucha\nKatedra w Hawanie.JPG by Wicki\nHabana Plaza Vieja.JPG by Escla\nFile:Havana Theatre.jpg by Pablo Trincado",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "아바나 국회의사당"
+    },
+    "산호세": {
+      "url": "photos/fd67c57fa1fda185da9a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Costa_Rica-Teatro_Nacional.JPG",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BD%94%EC%8A%A4%ED%83%80%EB%A6%AC%EC%B9%B4_%EA%B5%AD%EB%A6%BD%EA%B7%B9%EC%9E%A5",
+      "title": "코스타리카 국립극장",
+      "artist": "Andres Alvarez",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Costa_Rica-Teatro_Nacional.JPG",
+      "landmark": "코스타리카 국립극장"
+    },
+    "파나마시티": {
+      "url": "photos/abb3b6dc4778ac053fa4.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panama_Canal_Map_EN.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%8C%8C%EB%82%98%EB%A7%88_%EC%9A%B4%ED%95%98",
+      "title": "파나마 운하",
+      "artist": "Thoroe",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "landmark": "파나마 운하"
+    },
+    "리우데자네이루": {
+      "url": "photos/58a2b84a49e6b4628bff.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EA%B5%AC%EC%84%B8%EC%A3%BC_%EA%B7%B8%EB%A6%AC%EC%8A%A4%EB%8F%84%EC%83%81",
+      "title": "구세주 그리스도상",
+      "artist": "Sean Vivek Crasto",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio.jpg",
+      "landmark": "구세주 그리스도상"
+    },
+    "상파울루": {
+      "url": "photos/b1ea58d937113484fbf6.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:MASP_S%C3%A3o_Paulo_(cropped).jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%83%81%ED%8C%8C%EC%9A%B8%EB%A3%A8_%EB%AF%B8%EC%88%A0%EA%B4%80",
+      "title": "상파울루 미술관",
+      "artist": "Naldo Arruda",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "상파울루 미술관"
+    },
+    "부에노스아이레스": {
+      "url": "photos/7e6b8829a1e9b2599cbf.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buenos_Aires_City_Collage.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%B6%80%EC%97%90%EB%85%B8%EC%8A%A4%EC%95%84%EC%9D%B4%EB%A0%88%EC%8A%A4",
+      "title": "부에노스아이레스",
+      "artist": "Bleff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "오벨리스코"
+    },
+    "우수아이아": {
+      "url": "photos/7b589e498a7119daf7df.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ushuaia_2009.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%9A%B0%EC%88%98%EC%95%84%EC%9D%B4%EC%95%84",
+      "title": "우수아이아",
+      "artist": "Butterfly voyages",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "세상의 끝 박물관"
+    },
+    "산티아고": {
+      "url": "photos/1336b1537c034908d096.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palacio_de_La_Moneda_-_miguelreflex.jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Santiago",
+      "title": "Santiago",
+      "artist": "Miguel hernandez",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "landmark": "라모네다 궁전"
+    },
+    "리마": {
+      "url": "photos/a4b15c204e81d1c8387b.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lima2017_A.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A6%AC%EB%A7%88",
+      "title": "리마",
+      "artist": "Padmanaba01, Christian Córdova, David Felipe Ruiz Hoyos, Avodrocc, Hector Becerra, Uighjot120, Thomas S.\n\nArchivo : Cuarentena Lima (19 de marzo 2).jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "산프란시스코 수도원"
+    },
+    "쿠스코": {
+      "url": "photos/c9e954adce231866042b.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cusco,_Peru.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%BF%A0%EC%8A%A4%EC%BD%94",
+      "title": "쿠스코",
+      "artist": "Peruwikila",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "코리칸차"
+    },
+    "보고타": {
+      "url": "photos/105c616b2e04f187adfb.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Bogot%C3%A1_Bas%C3%ADlica_del_Se%C3%B1or_Ca%C3%ADdo_de_Monserrate.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%AA%AC%EC%84%B8%EB%9D%BC%ED%85%8C",
+      "title": "몬세라테",
+      "artist": "Felipe Restrepo Acosta",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "몬세라테"
+    },
+    "카르타헤나": {
+      "url": "photos/0e22ccc104d61b90dc02.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:62_-_Carthag%C3%A8ne_-_D%C3%A9cembre_2008.jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Castillo_San_Felipe_de_Barajas",
+      "title": "Castillo San Felipe de Barajas",
+      "artist": "Martin St-Amant (S23678)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "산펠리페성"
+    },
+    "키토": {
+      "url": "photos/16f7db2daa2fa213b986.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Montaje_Quito.png",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%82%A4%ED%86%A0",
+      "title": "키토",
+      "artist": "various authors",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "성 프란시스코 성당"
+    },
+    "몬테비데오": {
+      "url": "photos/bb738b5fb96b76cff614.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Avda._Libertador,_Montevideo.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%AA%AC%ED%85%8C%EB%B9%84%EB%8D%B0%EC%98%A4",
+      "title": "몬테비데오",
+      "artist": "JohnSeb",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "landmark": "살보 궁전"
+    },
+    "시드니": {
+      "url": "photos/93beb1ea0d14aa770267.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_from_Circular_Quay,_2023,_10.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%8B%9C%EB%93%9C%EB%8B%88_%EC%98%A4%ED%8E%98%EB%9D%BC_%ED%95%98%EC%9A%B0%EC%8A%A4",
+      "title": "시드니 오페라 하우스",
+      "artist": "Kgbo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "시드니 오페라하우스"
+    },
+    "멜버른": {
+      "url": "photos/621805adcf69bc2339b0.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Melbourne_Infobox_Montage.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EB%A9%9C%EB%B2%84%EB%A5%B8",
+      "title": "멜버른",
+      "artist": "Mvjs uploaded to Wikimedia Commons by Donaldytong",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "플린더스 스트리트역"
+    },
+    "브리즈번": {
+      "url": "photos/939d0706c60f532dd38a.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brisbane_City_Skyline.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%EC%8A%A4%ED%86%A0%EB%A6%AC%EB%B8%8C%EB%A6%AC%EC%A7%80",
+      "title": "스토리브리지",
+      "artist": "Nickwallen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "landmark": "스토리 브리지"
+    },
+    "오클랜드": {
+      "url": "photos/9ee31a9cbc6cbf6deba1.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sky_Tower,_Auckland_-_0206_(cropped).jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Sky_Tower_(Auckland)",
+      "title": "Sky Tower (Auckland)",
+      "artist": "Jorge Royan",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "스카이타워"
+    },
+    "퀸스타운": {
+      "url": "photos/1ea7f36e9ccb227410b5.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Queenstown.Gardens.jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Queenstown_Gardens",
+      "title": "Queenstown Gardens",
+      "artist": "fr:Utilisateur:FRED\n\nThe original uploader was FRED at French Wikipedia.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Queenstown.Gardens.jpg",
+      "landmark": "퀸스타운 가든스"
+    },
+    "수바": {
+      "url": "photos/12c5837839b677170f6f.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fiji_Museum_Clock_Tower_Suva_MatthiasSuessen-7816.jpg",
+      "articleUrl": "https://ko.wikipedia.org/wiki/%ED%94%BC%EC%A7%80_%EB%B0%95%EB%AC%BC%EA%B4%80",
+      "title": "피지 박물관",
+      "artist": "User:Matthias Süßen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "landmark": "피지 박물관"
+    },
+    "아피아": {
+      "url": "photos/ae6a845d3aba3ce31665.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/File:WS-apia-regierg.jpg",
+      "articleUrl": "https://en.wikipedia.org/wiki/Apia",
+      "title": "Apia",
+      "artist": "Balou46",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "landmark": "아피아 시계탑"
+    }
+  }
+}
