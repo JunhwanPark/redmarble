@@ -40,24 +40,28 @@ header { padding-block: 12px; }
 
 .dice-result { margin-top: 12px; }
 .dice-result .dice { align-items: center; justify-content: center; margin: 0; gap: 10px; }
-.dice .die { width: 72px; height: 102px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fffdf7; border: 1px solid #dedfd3; border-radius: 12px; box-shadow: 0 4px 0 #d8d8ca; color: var(--red); }
-.dice .die-face { background: none; box-shadow: none; width: auto; height: auto; font-size: 36px; line-height: 1; }
+.dice .die { width: 72px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--red); }
+.dice .die-face { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; flex-shrink: 0; width: 64px; height: 64px; padding: 11px; background: #fffdf7; border: 1px solid #dedfd3; border-radius: 12px; box-shadow: 0 4px 0 #d8d8ca; line-height: 1; }
 .die strong { font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.die-face .pip { width: 8px; height: 8px; border-radius: 50%; background: currentColor; visibility: hidden; }
+.compact .die-face .pip { width: 5px; height: 5px; }
+.die-face:is([data-value="2"], [data-value="3"], [data-value="4"], [data-value="5"], [data-value="6"]) .pip:is(:nth-child(1), :nth-child(9)),
+.die-face:is([data-value="4"], [data-value="5"], [data-value="6"]) .pip:is(:nth-child(3), :nth-child(7)),
+.die-face:is([data-value="1"], [data-value="3"], [data-value="5"]) .pip:nth-child(5),
+.die-face[data-value="6"] .pip:is(:nth-child(4), :nth-child(6)) { visibility: visible; }
 .dice-plus { color: #849180; font-size: 20px; }
 .dice-total { margin-top: 12px; font-size: 14px; }
 .dice-total strong { font-size: 28px; margin: 0 5px; }
 .double-label { min-height: 20px; margin-top: 4px; color: var(--red); font-size: 12px; font-weight: 700; }
 .compact .board-center .globe, .compact .board-center h2, .compact .board-center p { display: none; }
-.compact .dice .die { width: 50px; height: 64px; }
-.compact .dice .die-face { font-size: 23px; }
+.compact .dice .die { width: 50px; gap: 7px; }
+.compact .dice .die-face { width: 44px; height: 44px; padding: 7px; border-radius: 9px; }
 .compact .die strong { font-size: 28px; }
 .compact .dice-total { margin-top: 7px; font-size: 11px; }
 .compact .dice-total strong { font-size: 22px; }
 .compact .double-label { font-size: 10px; }
-.rolling .die { animation: dice-tumble 160ms ease-in-out infinite alternate; }
-.rolling .die:nth-child(3) { animation-delay: -80ms; }
 .dice-result { position: relative; }
-.double-celebration .die { animation: double-glow 650ms ease-out both; }
+.double-celebration .die-face { animation: double-glow 650ms ease-out both; }
 .double-sparkles { position: absolute; inset: -12px -10px auto; height: 100px; pointer-events: none; }
 .double-sparkles i { position: absolute; color: #d69a22; font-size: 24px; font-style: normal; opacity: 0; animation: double-sparkle 650ms ease-out both; }
 .double-sparkles i:nth-child(1) { left: 0; top: 8px; --spark-x: -8px; --spark-y: -15px; }
@@ -74,14 +78,9 @@ header { padding-block: 12px; }
   100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.6); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .double-celebration .die, .double-sparkles i { animation: none; }
+  .double-celebration .die-face, .double-sparkles i { animation: none; }
   .double-sparkles { display: none; }
 }
-@keyframes dice-tumble {
-  from { transform: translateY(-3px) rotate(-9deg); }
-  to { transform: translateY(3px) rotate(9deg); }
-}
-@media (prefers-reduced-motion: reduce) { .rolling .die { animation: none; } }
 
 /* Give the amount and traveler tokens separate rows, even with four tokens. */
 .tile {

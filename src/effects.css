@@ -13,14 +13,14 @@
 .dice-result .dice { position: relative; perspective: 500px; }
 .rolling { --roll-height: 13px; --roll-angle: 26deg; }
 .rolling.roll-light { --roll-height: 7px; --roll-angle: 16deg; }
-.rolling .die { position: relative; --roll-direction: 1; animation: dice-flight 260ms ease-in-out infinite; box-shadow: 0 5px 0 #d8d8ca, -5px 6px 0 #d94e3d18, -9px 10px 0 #d94e3d0b; }
-.rolling .die:nth-child(3) { --roll-direction: -1; animation-delay: -130ms; }
-.rolling .die::after { content: ''; position: absolute; inset: -6px; border: 2px solid #d6b86c66; border-top-color: transparent; border-bottom-color: transparent; border-radius: 18px; pointer-events: none; animation: dice-speed-trail 400ms linear infinite; }
-.rolling.roll-light .die::after { display: none; }
-.dice-settling .die { animation: dice-landing 280ms ease-out both; }
-.dice-settling.double-celebration .die { animation: dice-landing 280ms ease-out both, double-glow 650ms ease-out both; }
-.dice-settling .dice::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 140px; height: 24px; border: 2px solid #c1a45d; border-radius: 50%; pointer-events: none; animation: dice-landing-ring 420ms ease-out both; }
-.dice-settling.roll-light .dice::after { width: 90px; height: 16px; }
+.rolling .die-face { position: relative; --roll-direction: 1; animation: dice-flight 260ms ease-in-out infinite; box-shadow: 0 5px 0 #d8d8ca, -5px 6px 0 #d94e3d18, -9px 10px 0 #d94e3d0b; }
+.rolling .die:nth-child(3) .die-face { --roll-direction: -1; animation-delay: -130ms; }
+.rolling .die-face::after { content: ''; position: absolute; inset: -6px; border: 2px solid #d6b86c66; border-top-color: transparent; border-bottom-color: transparent; border-radius: 18px; pointer-events: none; animation: dice-speed-trail 400ms linear infinite; }
+.rolling.roll-light .die-face::after { display: none; }
+.dice-settling .die-face { animation: dice-landing 280ms ease-out both; }
+.dice-settling.double-celebration .die-face { animation: dice-landing 280ms ease-out both, double-glow 650ms ease-out both; }
+.dice-settling .dice::after { content: ''; position: absolute; left: 50%; top: 52px; width: 140px; height: 24px; border: 2px solid #c1a45d; border-radius: 50%; pointer-events: none; animation: dice-landing-ring 420ms ease-out both; }
+.dice-settling.roll-light .dice::after { width: 90px; height: 16px; top: 35px; }
 @keyframes dice-flight {
   0%, 100% { transform: translateY(1px) rotateX(-8deg) rotateY(calc(-1 * var(--roll-direction) * var(--roll-angle))) rotateZ(calc(-8deg * var(--roll-direction))); }
   45% { transform: translateY(calc(-1 * var(--roll-height))) rotateX(25deg) rotateY(calc(var(--roll-direction) * var(--roll-angle))) rotateZ(calc(15deg * var(--roll-direction))) scale(1.04); }
@@ -52,8 +52,8 @@ body[data-effects="off"] *, body[data-effects="off"] *::before, body[data-effect
   .fx-stamp { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rolling .die, .rolling .die::after, .dice-settling .die, .dice-settling.double-celebration .die, .dice-settling .dice::after { animation: none; }
-  .rolling .die::after, .dice-settling .dice::after { display: none; }
+  .rolling .die-face, .rolling .die-face::after, .dice-settling .die-face, .dice-settling.double-celebration .die-face, .dice-settling .dice::after { animation: none; }
+  .rolling .die-face::after, .dice-settling .dice::after { display: none; }
   .fx-layer { display: none; }
   dialog.card-reveal, dialog.card-reveal::before { animation: none; }
   dialog.card-reveal::before { display: none; }

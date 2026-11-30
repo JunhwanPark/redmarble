@@ -70,7 +70,7 @@ function header() {
 }
 function diceDisplay(state: Game | null, celebrateDouble = false) {
   const dice = state?.dice ?? [1, 1];
-  return `<div class="dice-result ${celebrateDouble ? 'double-celebration' : ''}" role="status" aria-label="주사위 ${dice[0]}, ${dice[1]}, 합계 ${dice[0] + dice[1]}${state?.extraRoll ? ', 더블' : ''}">${celebrateDouble ? '<div class="double-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>' : ''}<div class="dice">${dice.map(value => `<div class="die"><span class="die-face" aria-hidden="true">${['⚀','⚁','⚂','⚃','⚄','⚅'][value - 1]}</span><strong>${value}</strong></div>`).join('<b class="dice-plus" aria-hidden="true">+</b>')}</div><div class="dice-total">합계 <strong>${dice[0] + dice[1]}</strong>칸</div><div class="double-label">${state?.extraRoll ? '더블! 한 번 더 던져요' : '주사위 두 개의 합만큼 이동'}</div></div>`;
+  return `<div class="dice-result ${celebrateDouble ? 'double-celebration' : ''}" role="status" aria-label="주사위 ${dice[0]}, ${dice[1]}, 합계 ${dice[0] + dice[1]}${state?.extraRoll ? ', 더블' : ''}">${celebrateDouble ? '<div class="double-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>' : ''}<div class="dice">${dice.map(value => `<div class="die"><span class="die-face" data-value="${value}" aria-hidden="true">${'<i class="pip"></i>'.repeat(9)}</span><strong>${value}</strong></div>`).join('<b class="dice-plus" aria-hidden="true">+</b>')}</div><div class="dice-total">합계 <strong>${dice[0] + dice[1]}</strong>칸</div><div class="double-label">${state?.extraRoll ? '더블! 한 번 더 던져요' : '주사위 두 개의 합만큼 이동'}</div></div>`;
 }
 function board(state: Game | null) {
   const side = state?.boardSide ?? selectedBoardSide();
@@ -371,7 +371,7 @@ async function throwDice() {
     for (let frame = 0; frame < 10; frame++) {
       const preview = [randomDie(), randomDie()];
       display.querySelectorAll('.die').forEach((die, index) => {
-        die.querySelector('.die-face')!.textContent = ['⚀','⚁','⚂','⚃','⚄','⚅'][preview[index] - 1];
+        (die.querySelector('.die-face') as HTMLElement).dataset.value = String(preview[index]);
         die.querySelector('strong')!.textContent = String(preview[index]);
       });
       display.querySelector('.dice-total strong')!.textContent = String(preview[0] + preview[1]);
