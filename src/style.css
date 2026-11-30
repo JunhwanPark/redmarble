@@ -167,6 +167,8 @@ dialog[open].closing::backdrop { animation: card-backdrop-disappear 160ms ease-i
 .tile.event { background: #e9edef; border-color: #68777d; }
 .event-card { text-align: center; }
 .event-icon { font-size: 56px; }
+#island-notice { text-align: center; }
+.island-attempts strong { margin-left: 8px; font-size: 26px; color: #45644c; }
 .event-card h2 { font-size: 26px; overflow-wrap: anywhere; }
 .event-card > p { line-height: 1.9; }
 .rent-amount { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

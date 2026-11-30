@@ -1,4 +1,5 @@
 import './style.css';
+import { getIslandNotice } from './island-notice.ts';
 import { interpolateBalance } from './balances.ts';
 import { loadPackagedPhoto } from './packaged-photos.ts';
 import { startCountdown } from './countdown.ts';
@@ -10,6 +11,7 @@ let game: Game | null = null;
 let playerCount = 2;
 let historyExpanded = false;
 let moving = false;
+let pendingIslandNotice: { game: Game; notice: NonNullable<ReturnType<typeof getIslandNotice>> } | null = null;
 let photoRequest: AbortController | null = null;
 let cancelHandoff: (() => void) | null = null;
 let balanceFrame: number | null = null;
@@ -83,6 +85,7 @@ root.addEventListener('click', event => {
   dialog.showModal();
 });
 function render() {
+  const islandNotice = !moving && pendingIslandNotice?.game === game ? pendingIslandNotice.notice : null;
   const previousBalances = displayedBalances();
   if (balanceFrame !== null) cancelAnimationFrame(balanceFrame);
   photoRequest?.abort();
@@ -91,7 +94,7 @@ function render() {
   cancelHandoff = null;
   document.body.classList.toggle('playing', game !== null);
   root.innerHTML = `${header()}<main><div class="intro"><div><span class="eyebrow">FAMILY BOARD GAME · 01</span><h1>우리 가족의<br class="mobile-break" /> 세계 여행 <span>✦</span></h1><p>작은 화면에 모여, 커다란 추억을 만들어요.</p></div><span class="badge"><i></i> ${game ? '여행 중' : '한 기기 플레이'} · 2–4명</span></div><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 3) * 4}개 · 이벤트 4개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. 각자 3,000만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>무인도에서는 매 차례 더블로 탈출을 시도해요. 실패하면 한 차례 쉬며, 3회 실패 후 다음 차례에는 자유롭게 이동해요. 도착한 차례에는 탈출을 시도하지 않아요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>각 변의 이벤트 칸에서 카드 효과를 확인해요. 30장 안에서는 중복 없이 나오며 모두 소진하면 다시 섞어 새 묶음을 시작해요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>출발점을 지나면 ${START_BONUS}만 원을 받아요. 여행 기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행 선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 도시와 대표 명소를 함께 구매하거나 자기 도시에 다시 도착해 추가할 수 있어요. 명소가 있으면 통행료는 3배입니다. 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
-  if (game?.phase === 'event' && !moving) {
+  if (game?.phase === 'event' && !moving && !islandNotice) {
     const card = game.activeEvent;
     const preview = resolveEvent(game);
     const change = preview.players[game.current].money - game.players[game.current].money;
@@ -103,7 +106,7 @@ function render() {
     dialog.querySelector('#resolve-event')!.addEventListener('click', () => dismissDialog(dialog, () => { game = resolveEvent(game!); render(); }));
     dialog.showModal();
   }
-  if (game?.phase === 'rent' && game.pendingRent && !moving) {
+  if (game?.phase === 'rent' && game.pendingRent && !moving && !islandNotice) {
     const expectedGame = game;
     const rent = game.pendingRent;
     const tile = game.boardTiles[rent.position];
@@ -123,7 +126,7 @@ function render() {
     dialog.showModal();
     void showDestinationPhoto(tile);
   }
-  if ((game?.phase === 'purchase' || game?.phase === 'upgrade') && !moving) {
+  if ((game?.phase === 'purchase' || game?.phase === 'upgrade') && !moving && !islandNotice) {
     const upgrading = game.phase === 'upgrade';
     const player = game.players[game.current];
     const tile = game.boardTiles[player.position];
@@ -158,7 +161,7 @@ function render() {
     purchaseDialog.showModal();
     void showDestinationPhoto(tile);
   }
-  if (game?.phase === 'finished') {
+  if (game?.phase === 'finished' && !islandNotice) {
     const winner = game.players.find(player => !player.bankrupt)!;
     root.insertAdjacentHTML('beforeend', `<dialog id="victory" class="victory" aria-labelledby="victory-title"><div class="trophy" aria-hidden="true">🏆</div><p class="eyebrow">여행의 우승자</p><h2 id="victory-title">${escape(winner.name)}<br /><span>우승을 축하해요!</span></h2><p>마지막까지 멋진 여행을 이어갔어요.</p><button class="primary" data-new-game autofocus>새 여행 시작하기</button><button class="secondary" id="view-result">최종 보드 보기</button></dialog>`);
     root.querySelector<HTMLDialogElement>('#victory')!.showModal();
@@ -194,7 +197,7 @@ function render() {
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
   }
   refreshBalances(previousBalances);
-  if (game?.phase === 'fund' && game.pendingFund && !moving) {
+  if (game?.phase === 'fund' && game.pendingFund && !moving && !islandNotice) {
     const expectedGame = game;
     const { gift, amount } = game.pendingFund;
     root.insertAdjacentHTML('beforeend', `<dialog id="fund-notice" aria-labelledby="fund-title"><h2 id="fund-title">${gift ? '🎁 여행 선물' : '💰 여행 기금'}</h2><p>${gift ? '여행자들이 모은 기금을 선물로 받아요.' : '다음 여행자를 위해 공동 여행 기금을 모아요. 여행 선물 칸에 도착하면 적립된 기금을 받을 수 있어요.'}</p><p class="rent-amount">${gift ? '받을 금액' : '납부할 금액'} <strong class="amount-${gift ? 'income' : 'expense'}">${gift ? '+' : '−'}${money(amount)}<small>만 원</small></strong></p><p>${gift && amount === 0 ? '아직 적립된 기금이 없어요.' : `현재 공동 기금: ${money(game.travelFund)}만 원`}</p><button class="primary" id="close-fund" autofocus>확인하고 정산</button></dialog>`);
@@ -211,7 +214,15 @@ function render() {
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
     dialog.showModal();
   }
-  if (game?.phase === 'end' && !moving) {
+  if (islandNotice) {
+    root.insertAdjacentHTML('beforeend', `<dialog id="island-notice" aria-labelledby="island-title"><div class="event-icon" aria-hidden="true">🏝️</div><h2 id="island-title">${escape(islandNotice.title)}</h2><p>${escape(islandNotice.description)}</p>${islandNotice.remaining !== null ? `<p class="island-attempts">남은 탈출 시도 <strong>${islandNotice.remaining}회</strong></p>` : ''}<button class="primary" id="close-island" autofocus>확인</button></dialog>`);
+    const dialog = root.querySelector<HTMLDialogElement>('#island-notice')!;
+    const close = () => dismissDialog(dialog, () => { pendingIslandNotice = null; render(); });
+    dialog.querySelector('#close-island')!.addEventListener('click', close);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    dialog.showModal();
+  }
+  if (game?.phase === 'end' && !moving && !islandNotice) {
     const expectedGame = game;
     const button = root.querySelector<HTMLButtonElement>('#next')!;
     cancelHandoff = startCountdown({
@@ -303,6 +314,8 @@ async function throwDice() {
   if (moving || !game || game.phase !== 'roll') return;
   const before = game;
   const result = roll(before, [randomDie(), randomDie()]);
+  const notice = getIslandNotice(before, result);
+  pendingIslandNotice = notice ? { game: result, notice } : null;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     game = result;
     render();
