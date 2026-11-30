@@ -6,14 +6,14 @@ const palette = ['#d94e3d', '#288b79', '#c08b29', '#647cc0'];
 
 export class GameEffects {
   level: EffectLevel = 'auto';
-  sound = false;
+  sound = true;
   private audio: AudioContext | null = null;
 
   constructor() {
     try {
       const saved = JSON.parse(localStorage.getItem('redmarble-effects') ?? '{}');
       if (['auto', 'light', 'full', 'off'].includes(saved.level)) this.level = saved.level;
-      this.sound = saved.sound === true;
+      this.sound = saved.sound !== false;
     } catch { /* Storage can be unavailable in private browsing. */ }
     this.sync();
   }
