@@ -131,6 +131,7 @@ function render() {
     dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.querySelector('#resolve-disaster')!.addEventListener('click', () => dismissDialog(dialog, () => updateGame(resolveDisaster(game!))));
     dialog.showModal();
+    effects.playSound('warning');
   }
   if (game?.phase === 'event' && !moving && !islandNotice) {
     const card = game.activeEvent;
