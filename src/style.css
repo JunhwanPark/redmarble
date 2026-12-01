@@ -156,6 +156,9 @@ header { padding-block: 12px; }
 .play-panel .turn-actions > .primary { background: var(--turn-color); box-shadow: 0 4px 0 color-mix(in srgb, var(--turn-color) 75%, black); }
 .play-panel .turn-actions > .primary:hover { background: color-mix(in srgb, var(--turn-color) 88%, black); }
 .play-panel .turn-actions > .primary:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--turn-color) 75%, black); }
+.playing dialog .primary { background: var(--turn-color); box-shadow: 0 4px 0 color-mix(in srgb, var(--turn-color) 75%, black); }
+.playing dialog .primary:hover { background: color-mix(in srgb, var(--turn-color) 88%, black); }
+.playing dialog .primary:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--turn-color) 75%, black); }
 .play-panel .secondary-slot .secondary { border-color: var(--turn-color); color: var(--turn-color); }
 @media (max-width: 767px) {
   .compact .tile { grid-template-columns: minmax(0, 1fr); grid-template-rows: 8px minmax(0, 1fr) 11px; gap: 0; padding: 0 1px; border-top-width: 3px; }
