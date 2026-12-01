@@ -31,6 +31,18 @@
 body[data-effects="light"] .festival-city::after, body[data-effects="light"] .festival-badge { animation: none; }
 body[data-effects="light"] .festival-lights i { animation-duration: 2.8s; box-shadow: 0 0 2px var(--bulb-color); }
 .festival-banner { max-width: 100%; margin: 4px 0; padding: 5px 8px; background: #fff1ca; color: #795315; border-radius: 8px; font-size: 11px; font-weight: 800; }
+.tile.travel-deal-city { background: #dcf5ee; border-color: #288b79; box-shadow: inset 0 0 0 2px #288b79; }
+.travel-deal-city::before { content: '특가'; position: absolute; left: -2px; top: -7px; z-index: 5; border-radius: 4px; padding: 2px 4px; background: #176957; color: white; font-size: 8px; font-weight: 800; pointer-events: none; }
+.travel-deal-city .tile-heading { flex-direction: column; gap: 0; }
+.travel-deal-city .tile-heading strong { font-size: 9px; color: #176957; }
+.tile.travel-target { cursor: pointer; outline: 2px dashed #288b79; outline-offset: -2px; }
+.tile.travel-target:hover { box-shadow: inset 0 0 0 3px #288b79; }
+.travel-map-hint { width: 100%; padding: 8px; margin-bottom: 6px; border: 1px solid #9bcebd; border-radius: 10px; background: #e2f5ed; color: #176957; }
+.travel-map-hint strong { display: block; font-size: 13px; }
+.travel-map-hint small { display: block; margin: 5px 0; font-size: 10px; }
+.travel-map-hint .quiet { min-height: 32px; font-size: 10px; }
+.travel-selecting .board-center > :not(.travel-map-hint):not(.festival-banner) { display: none; }
+#travel-deal-notice { text-align: center; border-top: 5px solid #288b79; }
 @media (max-width: 767px) {
   .festival-banner { font-size: 9px; padding: 3px 5px; }
   .festival-badge { font-size: 13px; }

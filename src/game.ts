@@ -13,6 +13,8 @@ export const DISASTER_MIN_LANDMARKS = 4;
 export const DISASTER_COOLDOWN = 8;
 export const FESTIVAL_CHANCE = 0.08;
 export const FESTIVAL_COOLDOWN = 12;
+export const TRAVEL_DEAL_CHANCE = 0.05;
+export const TRAVEL_DEAL_COOLDOWN = 12;
 export function startingMoney(playerCount: number): number {
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 4) throw new Error('2~4명이 필요합니다.');
   return 2000 + (playerCount - 2) * 500;
@@ -109,11 +111,13 @@ export type Game = {
   festival: { positions: number[]; remainingPlayers: number[]; startedTurn: number } | null;
   pendingFestival: number[] | null;
   lastFestivalTurn: number | null;
+  travelDeal: { position: number; used: boolean } | null;
+  lastTravelDealTurn: number | null;
   extraRoll: boolean;
   travelFund: number;
   movement: number[];
   players: Player[]; owners: Record<number, number>; current: number;
-  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'fund' | 'disaster' | 'festival' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
+  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'fund' | 'disaster' | 'festival' | 'travel' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = WIDE_BOARD_SIDE, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
@@ -128,7 +132,7 @@ export function createGame(names: string[], boardSide: BoardSide = WIDE_BOARD_SI
     boardTiles[position] = { name: '여행의 변수', icon: '🃏', price: 0, rent: 0, group: 'event' };
   }
   const eventDeck = shuffledEvents(random);
-  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, activeDisaster: null, lastDisasterTurn: null, festival: null, pendingFestival: null, lastFestivalTurn: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: initialMoney, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: [`모두 출발! ${names.length}명, 각자 ${initialMoney.toLocaleString('ko-KR')}만 원으로 여행을 시작해요.`], turns: 1 };
+  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, activeDisaster: null, lastDisasterTurn: null, festival: null, pendingFestival: null, lastFestivalTurn: null, travelDeal: null, lastTravelDealTurn: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: initialMoney, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: [`모두 출발! ${names.length}명, 각자 ${initialMoney.toLocaleString('ko-KR')}만 원으로 여행을 시작해요.`], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[], random: () => number = Math.random): Game {
@@ -136,7 +140,6 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
   if (dice.length !== 2 || dice.some(d => !Number.isInteger(d) || d < 1 || d > 6)) throw new Error('올바르지 않은 주사위입니다.');
   const next = structuredClone(game);
   const tiles = next.boardTiles;
-  const cornerInterval = next.boardSide - 1;
   const player = next.players[next.current];
   const destination = player.position + dice[0] + dice[1];
   next.dice = dice;
@@ -147,7 +150,7 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
       player.islandTurns -= 1;
       next.phase = 'end';
       addLog(next, `${player.name}, ${dice.join(' + ')} · 무인도 탈출 실패! ${player.islandTurns ? `${player.islandTurns}회 더 시도할 수 있어요.` : '3회를 쉬었으니 다음 차례에 출발해요.'}`);
-      return next;
+      return finishTravelDeal(next);
     }
     player.islandTurns = 0;
     addLog(next, `${player.name}, 더블로 무인도 탈출!`);
@@ -155,10 +158,20 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
   next.movement = Array.from({ length: dice[0] + dice[1] }, (_, step) => (player.position + step + 1) % tiles.length);
   if (destination >= tiles.length) { player.money += START_BONUS; addLog(next, `${player.name}, 출발점을 지나 여행 지원금 ${START_BONUS}만 원!`); }
   player.position = destination % tiles.length;
-  const tile = tiles[player.position];
-  addLog(next, `${player.name}, ${dice.join(' + ')} → ${tile.name} 도착`);
+  addLog(next, `${player.name}, ${dice.join(' + ')} → ${tiles[player.position].name} 도착`);
+  return arrive(next, random);
+}
+function arrive(next: Game, random: () => number): Game {
+  const player = next.players[next.current];
+  const cornerInterval = next.boardSide - 1;
+  const tile = next.boardTiles[player.position];
   next.phase = 'end';
   const owner = next.owners[player.position];
+  if (next.travelDeal?.position === player.position && !next.travelDeal.used) {
+    next.phase = 'travel';
+    addLog(next, `✈️ ${player.name}, 긴급여행특가! 지도를 눌러 무료로 이동할 곳을 골라요.`);
+    return finishTravelDeal(next);
+  }
   if (tile.group === 'event') {
     if (next.eventDeck.length === 0) {
       next.eventDeck = shuffledEvents(random);
@@ -168,7 +181,7 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
     next.activeEvent = next.eventDeck.shift() ?? null;
     if (next.activeEvent) next.usedEvents.push(next.activeEvent.id);
     next.phase = 'event';
-    return next;
+    return finishTravelDeal(next);
   }
   if (tile.price && owner === undefined && player.money >= tile.price) next.phase = 'purchase';
   else if (tile.price && owner === next.current && !next.landmarks[player.position] && player.money >= landmarkPrice(tile)) next.phase = 'upgrade';
@@ -176,7 +189,7 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
     const fullRent = cityRent(next, player.position);
     next.pendingRent = { position: player.position, owner, amount: Math.min(player.money, fullRent), fullRent };
     next.phase = 'rent';
-    return next;
+    return finishTravelDeal(next);
   } else if (player.position === cornerInterval) {
     player.islandTurns = 3;
     next.extraRoll = false;
@@ -184,15 +197,37 @@ export function roll(game: Game, dice: number[], random: () => number = Math.ran
   } else if (player.position === cornerInterval * 2) {
     next.pendingFund = { gift: true, amount: next.travelFund };
     next.phase = 'fund';
-    return next;
+    return finishTravelDeal(next);
   } else if (player.position === cornerInterval * 3) {
     next.pendingFund = { gift: false, amount: Math.min(player.money, TRAVEL_FUND_FEE) };
     next.phase = 'fund';
-    return next;
+    return finishTravelDeal(next);
   }
   resolveBankruptcy(next);
   if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
-  return next;
+  return finishTravelDeal(next);
+}
+function finishTravelDeal(game: Game): Game {
+  if (game.travelDeal?.used && (game.phase === 'end' || game.phase === 'finished')) {
+    addLog(game, `✈️ 긴급여행특가가 끝났어요. ${game.boardTiles[game.travelDeal.position].name}은 다시 일반 도시가 됩니다.`);
+    game.travelDeal = null;
+  }
+  return game;
+}
+export function chooseTravelDestination(game: Game, destination: number, random: () => number = Math.random): Game {
+  if (game.phase !== 'travel' || !game.travelDeal || game.travelDeal.used || !Number.isInteger(destination) || destination < 0 || destination >= game.boardTiles.length) return game;
+  const next = structuredClone(game);
+  const player = next.players[next.current];
+  const distance = (destination - player.position + next.boardTiles.length) % next.boardTiles.length;
+  next.movement = Array.from({ length: distance }, (_, step) => (player.position + step + 1) % next.boardTiles.length);
+  if (next.movement.includes(0)) {
+    player.money += START_BONUS;
+    addLog(next, `${player.name}, 출발점을 지나 여행 지원금 ${START_BONUS}만 원!`);
+  }
+  next.travelDeal!.used = true;
+  player.position = destination;
+  addLog(next, `✈️ ${player.name}, 긴급여행특가로 ${next.boardTiles[destination].name}까지 무료 이동!`);
+  return arrive(next, random);
 }
 function resolveBankruptcy(game: Game) {
   const player = game.players[game.current];
@@ -260,7 +295,7 @@ export function resolveEvent(game: Game): Game {
     }
   }
   resolveBankruptcy(next);
-  return next;
+  return finishTravelDeal(next);
 }
 export function buy(game: Game, withLandmark = false): Game {
   if (game.phase !== 'purchase') return game;
@@ -274,7 +309,7 @@ export function buy(game: Game, withLandmark = false): Game {
   if (withLandmark) next.landmarks[player.position] = true;
   next.phase = 'end';
   addLog(next, `${player.name}, ${tile.name}${withLandmark ? ` 도시와 ${tile.landmark}` : ''}를 ${cost}만 원에 구매했어요.`);
-  return next;
+  return finishTravelDeal(next);
 }
 export function settleFund(game: Game): Game {
   if (game.phase !== 'fund' || !game.pendingFund) return game;
@@ -294,7 +329,7 @@ export function settleFund(game: Game): Game {
   next.phase = 'end';
   resolveBankruptcy(next);
   if (next.extraRoll) addLog(next, '더블! 도착 칸 처리를 마치면 한 번 더 던질 수 있어요.');
-  return next;
+  return finishTravelDeal(next);
 }
 export function settleRent(game: Game): Game {
   if (game.phase !== 'rent' || !game.pendingRent) return game;
@@ -308,7 +343,7 @@ export function settleRent(game: Game): Game {
   next.phase = 'end';
   addLog(next, `${next.players[owner].name}에게 ${next.boardTiles[position].name} 통행료 ${payment}만 원을 냈어요.`);
   resolveBankruptcy(next);
-  return next;
+  return finishTravelDeal(next);
 }
 export function declinePurchase(game: Game): Game {
   if (game.phase !== 'purchase' && game.phase !== 'upgrade') return game;
@@ -317,7 +352,7 @@ export function declinePurchase(game: Game): Game {
   const player = next.players[next.current];
   const destination = next.boardTiles[player.position];
   addLog(next, `${player.name}, ${game.phase === 'upgrade' ? destination.landmark ?? destination.name : destination.name}은 구매하지 않고 지나가요.`);
-  return next;
+  return finishTravelDeal(next);
 }
 export function buildLandmark(game: Game): Game {
   if (game.phase !== 'upgrade') return game;
@@ -330,7 +365,7 @@ export function buildLandmark(game: Game): Game {
   next.landmarks[player.position] = true;
   next.phase = 'end';
   addLog(next, `${player.name}, ${tile.name}에 ${tile.landmark} 명소를 ${cost}만 원에 세웠어요. 통행료 ${cityRent(next, player.position)}만 원!`);
-  return next;
+  return finishTravelDeal(next);
 }
 export function resolveDisaster(game: Game): Game {
   if (game.phase !== 'disaster' || !game.activeDisaster) return game;
@@ -343,7 +378,7 @@ export function resolveDisaster(game: Game): Game {
   next.activeDisaster = null;
   next.lastDisasterTurn = game.turns;
   next.phase = 'end';
-  return next;
+  return finishTravelDeal(next);
 }
 export function endTurn(game: Game, random: () => number = Math.random): Game {
   if (game.phase !== 'end' && game.phase !== 'purchase' && game.phase !== 'upgrade') return game;
@@ -353,7 +388,7 @@ export function endTurn(game: Game, random: () => number = Math.random): Game {
       const next = structuredClone(game);
       next.activeDisaster = groups.flatMap((positions, player) => positions.length ? [{ player, position: positions[Math.floor(random() * positions.length)] }] : []);
       next.phase = 'disaster';
-      return next;
+      return finishTravelDeal(next);
     }
   }
   if (game.phase === 'end' && !game.extraRoll && !game.festival && game.lastDisasterTurn !== game.turns && (game.lastFestivalTurn === null || game.turns - game.lastFestivalTurn >= FESTIVAL_COOLDOWN)) {
@@ -364,10 +399,18 @@ export function endTurn(game: Game, random: () => number = Math.random): Game {
       const next = structuredClone(game);
       next.pendingFestival = positions;
       next.phase = 'festival';
-      return next;
+      return finishTravelDeal(next);
     }
   }
   const next = structuredClone(game);
+  if (game.phase === 'end' && !game.extraRoll && !game.travelDeal && game.lastDisasterTurn !== game.turns && game.lastFestivalTurn !== game.turns && game.turns >= 8 && Object.keys(game.owners).length >= 3 && (game.lastTravelDealTurn === null || game.turns - game.lastTravelDealTurn >= TRAVEL_DEAL_COOLDOWN)) {
+    const candidates = game.boardTiles.flatMap((tile, position) => tile.price && game.owners[position] === undefined && !game.players.some(player => !player.bankrupt && player.position === position) ? [position] : []);
+    if (candidates.length && random() < TRAVEL_DEAL_CHANCE) {
+      next.travelDeal = { position: candidates[Math.floor(random() * candidates.length)], used: false };
+      next.lastTravelDealTurn = game.turns;
+      addLog(next, `✈️ ${next.boardTiles[next.travelDeal.position].name}에 긴급여행특가가 열렸어요! 먼저 도착한 여행자는 어디든 무료로 이동할 수 있어요.`);
+    }
+  }
   if (next.festival && (!next.extraRoll || next.players[next.current].bankrupt) && next.festival.startedTurn !== next.turns) {
     next.festival.remainingPlayers = next.festival.remainingPlayers.filter(id => id !== next.current && !next.players[id].bankrupt);
     if (!next.festival.remainingPlayers.length) {
@@ -383,7 +426,7 @@ export function endTurn(game: Game, random: () => number = Math.random): Game {
   }
   next.extraRoll = false;
   next.phase = 'roll'; next.turns += 1;
-  return next;
+  return finishTravelDeal(next);
 }
 export function resolveFestival(game: Game): Game {
   if (game.phase !== 'festival' || !game.pendingFestival) return game;
@@ -393,5 +436,5 @@ export function resolveFestival(game: Game): Game {
   next.lastFestivalTurn = game.turns;
   next.phase = 'end';
   addLog(next, `🎉 세계 축제 개최! ${next.festival.positions.map(position => next.boardTiles[position].name).join(', ')}의 통행료가 한 바퀴 동안 2배예요.`);
-  return next;
+  return finishTravelDeal(next);
 }

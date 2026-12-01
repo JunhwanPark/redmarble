@@ -8,7 +8,7 @@ import { getIslandNotice } from './island-notice.ts';
 import { interpolateBalance } from './balances.ts';
 import { loadPackagedPhoto } from './packaged-photos.ts';
 import { startCountdown } from './countdown.ts';
-import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase, settleRent, settleFund, startingMoney, resolveDisaster, resolveFestival } from './game.ts';
+import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase, settleRent, settleFund, startingMoney, resolveDisaster, resolveFestival, chooseTravelDestination } from './game.ts';
 import type { Game, Tile } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
@@ -20,6 +20,7 @@ let game: Game | null = null;
 let playerCount = 2;
 let historyExpanded = false;
 let moving = false;
+let pickingTravelGame: Game | null = null;
 let pendingIslandNotice: { game: Game; notice: NonNullable<ReturnType<typeof getIslandNotice>> } | null = null;
 let photoRequest: AbortController | null = null;
 let cancelHandoff: (() => void) | null = null;
@@ -91,15 +92,23 @@ function board(state: Game | null) {
   const side = state?.boardSide ?? selectedBoardSide();
   const tiles = state?.boardTiles ?? getBoardTiles(side);
   const positions = getBoardPositions(side);
-  return `<div class="board ${side < 10 ? 'compact' : 'expanded'}" style="--board-side:${side}" aria-label="${tiles.length}칸 여행 보드">${tiles.map((tile, i) => {
+  return `<div class="board ${side < 10 ? 'compact' : 'expanded'} ${state?.phase === 'travel' && pickingTravelGame === state && !moving ? 'travel-selecting' : ''}" style="--board-side:${side}" aria-label="${tiles.length}칸 여행 보드">${tiles.map((originalTile, i) => {
+    const isTravelDeal = state?.travelDeal?.position === i;
+    const tile = isTravelDeal ? { ...originalTile, name: '긴급여행특가', icon: '✈️' } : originalTile;
+    const canChoose = state?.phase === 'travel' && pickingTravelGame === state && !moving;
     const owner = state?.owners[i];
     const currentLocation = state?.phase === 'roll' && !moving && !state.players[state.current].bankrupt && state.players[state.current].position === i;
     const present = travelerTokens(state, i);
-    return `<div data-position="${i}" class="tile ${tile.group} ${state?.festival?.positions.includes(i) ? 'festival-city' : ''} ${currentLocation ? 'current-location' : ''} ${i % (side - 1) === 0 ? 'corner' : ''} edge-${Math.floor(i / (side - 1))} ${owner !== undefined ? 'owned' : ''} ${state?.landmarks[i] ? 'landmarked' : ''} ${i === 0 || i === (side - 1) * 2 || i === (side - 1) * 3 ? 'has-amount' : ''} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${currentLocation ? `--current-color:${colors[state!.current]};` : ''}${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}"` : ''}>${currentLocation ? '<span class="current-location-marker">현재 위치</span>' : ''}<div class="tile-heading"><span class="tile-icon" aria-hidden="true">${destinationIcon(tile)}</span><strong title="${escape(tile.country ?? tile.name)}">${tile.name}</strong></div><small>${tile.price ? owner !== undefined ? `통행 ${cityRent(state!, i)}만` : `${tile.price}만` : tile.group === 'event' ? '' : i === 0 ? `+${START_BONUS}만` : i === (side - 1) * 2 ? `적립 ${money(state?.travelFund ?? 0)}만` : i === (side - 1) * 3 ? `-${TRAVEL_FUND_FEE}만` : '최대 3회'}</small>${state?.festival?.positions.includes(i) ? `<span class="festival-lights" aria-hidden="true">${[[15,0],[50,0],[85,0],[100,15],[100,50],[100,85],[85,100],[50,100],[15,100],[0,85],[0,50],[0,15]].map(([x,y], index) => `<i style="--bulb-x:${x}%;--bulb-y:${y}%;--bulb-delay:${-index * .13}s;--bulb-color:${['#ffe08a','#ff91ab','#8edcff','#b9ed94'][index % 4]}"></i>`).join('')}</span><span class="festival-badge" title="세계 축제 · 통행료 2배" aria-label="세계 축제, 통행료 2배">🎉</span>` : ''}${present}${state?.landmarks[i] ? `<button type="button" class="landmark-badge" data-landmark="${i}" aria-label="${escape(tile.landmark ?? tile.name)} 정보" title="${escape(tile.landmark ?? tile.name)} · 통행료 3배">🏛️</button>` : ''}${owner !== undefined ? `<span class="owner" title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}" aria-label="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)}` : ''}">${escape(state!.players[owner].name)}</span>` : ''}</div>`;
-  }).join('')}<div class="board-center"><span class="eyebrow">OUR LITTLE WORLD</span><div class="globe" aria-hidden="true">◎<span>✈</span></div><h2>함께라서<br />즐거운 여행.</h2><p>어디로 떠나볼까요?</p>${state?.festival ? `<div class="festival-banner">🎉 세계 축제 · 통행료 2배 · 남은 ${state.festival.remainingPlayers.filter(id => !state.players[id].bankrupt).length}명</div>` : ''}${diceDisplay(state)}</div></div>`;
+    return `<div data-position="${i}" ${canChoose ? `role="button" tabindex="0" aria-label="${escape(originalTile.name)}으로 무료 이동"` : ''} class="tile ${isTravelDeal ? 'travel-deal-city' : ''} ${canChoose ? 'travel-target' : ''} ${tile.group} ${state?.festival?.positions.includes(i) ? 'festival-city' : ''} ${currentLocation ? 'current-location' : ''} ${i % (side - 1) === 0 ? 'corner' : ''} edge-${Math.floor(i / (side - 1))} ${owner !== undefined ? 'owned' : ''} ${state?.landmarks[i] ? 'landmarked' : ''} ${i === 0 || i === (side - 1) * 2 || i === (side - 1) * 3 ? 'has-amount' : ''} ${state?.players[state.current].position === i ? 'active' : ''}" style="grid-row:${positions[i][0]};grid-column:${positions[i][1]};${currentLocation ? `--current-color:${colors[state!.current]};` : ''}${owner !== undefined ? `--owner:${colors[owner]}` : ''}" ${owner !== undefined ? `title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}"` : ''}>${currentLocation ? '<span class="current-location-marker">현재 위치</span>' : ''}<div class="tile-heading"><span class="tile-icon" aria-hidden="true">${destinationIcon(tile)}</span><strong title="${escape(tile.country ?? tile.name)}">${tile.name}</strong></div><small>${isTravelDeal ? '무료 이동' : tile.price ? owner !== undefined ? `통행 ${cityRent(state!, i)}만` : `${tile.price}만` : tile.group === 'event' ? '' : i === 0 ? `+${START_BONUS}만` : i === (side - 1) * 2 ? `적립 ${money(state?.travelFund ?? 0)}만` : i === (side - 1) * 3 ? `-${TRAVEL_FUND_FEE}만` : '최대 3회'}</small>${state?.festival?.positions.includes(i) ? `<span class="festival-lights" aria-hidden="true">${[[15,0],[50,0],[85,0],[100,15],[100,50],[100,85],[85,100],[50,100],[15,100],[0,85],[0,50],[0,15]].map(([x,y], index) => `<i style="--bulb-x:${x}%;--bulb-y:${y}%;--bulb-delay:${-index * .13}s;--bulb-color:${['#ffe08a','#ff91ab','#8edcff','#b9ed94'][index % 4]}"></i>`).join('')}</span><span class="festival-badge" title="세계 축제 · 통행료 2배" aria-label="세계 축제, 통행료 2배">🎉</span>` : ''}${present}${state?.landmarks[i] ? `<button type="button" class="landmark-badge" data-landmark="${i}" aria-label="${escape(tile.landmark ?? tile.name)} 정보" title="${escape(tile.landmark ?? tile.name)} · 통행료 3배">🏛️</button>` : ''}${owner !== undefined ? `<span class="owner" title="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)} · 통행료 ${cityRent(state!, i)}만 원` : ''}" aria-label="${escape(state!.players[owner].name)} 소유${state!.landmarks[i] ? ` · ${escape(tile.landmark ?? tile.name)}` : ''}">${escape(state!.players[owner].name)}</span>` : ''}</div>`;
+  }).join('')}<div class="board-center">${state?.phase === 'travel' && pickingTravelGame === state && !moving ? `<div class="travel-map-hint" role="status"><strong>${escape(state.players[state.current].name)}님, 목적지를 눌러주세요</strong><small>이동료 0원 · 출발 통과 시 지원금 지급</small><button class="quiet" id="travel-help">안내 다시 보기</button></div>` : ''}<span class="eyebrow">OUR LITTLE WORLD</span><div class="globe" aria-hidden="true">◎<span>✈</span></div><h2>함께라서<br />즐거운 여행.</h2><p>어디로 떠나볼까요?</p>${state?.festival ? `<div class="festival-banner">🎉 세계 축제 · 통행료 2배 · 남은 ${state.festival.remainingPlayers.filter(id => !state.players[id].bankrupt).length}명</div>` : ''}${diceDisplay(state)}</div></div>`;
 }
 // Delegation also handles badges recreated during step-by-step movement.
 root.addEventListener('click', event => {
+  const targetTile = event.target instanceof Element ? event.target.closest<HTMLElement>('.travel-target[data-position]') : null;
+  if (targetTile && game?.phase === 'travel' && pickingTravelGame === game && !moving) {
+    void takeTravel(Number(targetTile.dataset.position));
+    return;
+  }
   const badge = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-landmark]') : null;
   if (!badge || moving || !game) return;
   const position = Number(badge.dataset.landmark);
@@ -113,7 +122,15 @@ root.addEventListener('click', event => {
   dialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(dialog); });
   dialog.showModal();
 });
+root.addEventListener('keydown', event => {
+  if (!['Enter', 'Space'].includes(event.code) || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  const tile = event.target instanceof Element ? event.target.closest<HTMLElement>('.travel-target[data-position]') : null;
+  if (!tile || game?.phase !== 'travel' || pickingTravelGame !== game || moving) return;
+  event.preventDefault(); event.stopPropagation();
+  void takeTravel(Number(tile.dataset.position));
+});
 function render() {
+  if (game?.phase !== 'travel') pickingTravelGame = null;
   const travelerName = game ? escape(game.players[game.current].name) : '';
   const islandNotice = !moving && pendingIslandNotice?.game === game ? pendingIslandNotice.notice : null;
   const previousBalances = displayedBalances();
@@ -123,7 +140,17 @@ function render() {
   cancelHandoff?.();
   cancelHandoff = null;
   document.body.classList.toggle('playing', game !== null);
-  root.innerHTML = `${header()}<main><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 3) * 4}개 · 여행의 변수 4개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. ${game?.players.length ?? playerCount}명은 각자 ${money(startingMoney(game?.players.length ?? playerCount))}만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>무인도에서는 매 차례 더블로 탈출을 시도해요. 실패하면 한 차례 쉬며, 3회 실패 후 다음 차례에는 자유롭게 이동해요. 도착한 차례에는 탈출을 시도하지 않아요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>각 변의 여행의 변수 칸에서 카드 효과를 확인해요. 30장 안에서는 중복 없이 나오며 모두 소진하면 다시 섞어 새 묶음을 시작해요.</li><li>다른 사람의 도시에서는 통행료를 내요. 세계 축제가 열리면 표시된 도시 3곳의 통행료가 모두 한 차례씩 마칠 때까지 2배가 됩니다. 명소 통행료에도 적용돼요.</li><li>명소가 여러 개 모이면 드물게 자연재해가 발생해요. 명소를 가진 여행자는 무작위로 하나씩 잃지만, 현금과 도시는 유지됩니다. 다시 방문하면 재건할 수 있어요.</li><li>출발점을 지나면 ${START_BONUS}만 원을 받아요. 여행기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 도시와 대표 명소를 함께 구매하거나 자기 도시에 다시 도착해 추가할 수 있어요. 명소가 있으면 통행료는 3배입니다. 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
+  root.innerHTML = `${header()}<main><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 3) * 4}개 · 여행의 변수 4개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. ${game?.players.length ?? playerCount}명은 각자 ${money(startingMoney(game?.players.length ?? playerCount))}만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>무인도에서는 매 차례 더블로 탈출을 시도해요. 실패하면 한 차례 쉬며, 3회 실패 후 다음 차례에는 자유롭게 이동해요. 도착한 차례에는 탈출을 시도하지 않아요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요. 긴급여행특가 칸에 도착하면 지도에서 목적지를 골라 무료로 이동해요. 출발 지원금과 목적지 규칙은 그대로 적용됩니다.</li><li>각 변의 여행의 변수 칸에서 카드 효과를 확인해요. 30장 안에서는 중복 없이 나오며 모두 소진하면 다시 섞어 새 묶음을 시작해요.</li><li>다른 사람의 도시에서는 통행료를 내요. 세계 축제가 열리면 표시된 도시 3곳의 통행료가 모두 한 차례씩 마칠 때까지 2배가 됩니다. 명소 통행료에도 적용돼요.</li><li>명소가 여러 개 모이면 드물게 자연재해가 발생해요. 명소를 가진 여행자는 무작위로 하나씩 잃지만, 현금과 도시는 유지됩니다. 다시 방문하면 재건할 수 있어요.</li><li>출발점을 지나면 ${START_BONUS}만 원을 받아요. 여행기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 도시와 대표 명소를 함께 구매하거나 자기 도시에 다시 도착해 추가할 수 있어요. 명소가 있으면 통행료는 3배입니다. 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
+  if (game?.phase === 'travel' && pickingTravelGame !== game && !moving && !islandNotice) {
+    root.insertAdjacentHTML('beforeend', `<dialog id="travel-deal-notice" aria-labelledby="travel-deal-title"><div class="event-icon" aria-hidden="true">✈️</div><h2 id="travel-deal-title">긴급여행특가!</h2><p><strong>${travelerName}님</strong>, 이번에는 어디로 떠나시겠어요?</p><p>지도의 칸을 눌러 원하는 목적지로 무료 이동하세요. 말은 정방향으로 이동하며 출발지를 지나거나 도착하면 지원금을 받아요.</p><p class="muted">도착한 칸의 구매·통행료·카드·무인도 규칙은 그대로 적용됩니다. 무인도에서는 더블 탈출 또는 최대 3회 쉬기가 필요해요.</p><button class="primary" id="pick-travel" aria-keyshortcuts="Space" autofocus>지도에서 목적지 선택</button></dialog>`);
+    const dialog = root.querySelector<HTMLDialogElement>('#travel-deal-notice')!;
+    const pick = () => dismissDialog(dialog, () => { pickingTravelGame = game; render(); });
+    dialog.querySelector('#pick-travel')!.addEventListener('click', pick);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); pick(); });
+    dialog.showModal();
+    effects.playSound('card');
+  }
+  root.querySelector('#travel-help')?.addEventListener('click', () => { pickingTravelGame = null; render(); });
   if (game?.phase === 'festival' && game.pendingFestival && !moving) {
     const cities = game.pendingFestival.map(position => `<li>${destinationIcon(game!.boardTiles[position])} <strong>${escape(game!.boardTiles[position].name)}</strong></li>`).join('');
     root.insertAdjacentHTML('beforeend', `<dialog id="festival-notice" aria-labelledby="festival-title"><div class="event-icon" aria-hidden="true">🎉</div><h2 id="festival-title">세계 축제 개최!</h2><p>세 도시가 축제의 무대가 되었어요!</p><ul class="festival-cities">${cities}</ul><p>지금부터 모두가 한 차례씩 여행을 마칠 때까지<br /><strong>축제 도시의 통행료가 2배</strong>가 됩니다.</p><p class="muted">명소가 있다면 명소 통행료의 2배예요. 더블 추가 굴리기도 같은 차례에 포함됩니다. 구매·건설 비용은 그대로예요.</p><button class="primary" id="resolve-festival" aria-keyshortcuts="Space" autofocus>축제 시작하기</button></dialog>`);
@@ -376,6 +403,46 @@ function randomDie(): number {
   do { crypto.getRandomValues(data); } while (data[0] >= 4294967292);
   return data[0] % 6 + 1;
 }
+async function walkMovement(before: Game, result: Game) {
+  const animated = game!;
+  let bonusShown = false;
+    for (const position of result.movement) {
+      await new Promise(resolve => window.setTimeout(resolve, 180));
+      animated.players[before.current].position = position;
+      if (position === 0) {
+        // Show the crossing bonus immediately; result already contains it once.
+        animated.players[before.current].money += START_BONUS;
+        refreshBalances(displayedBalances());
+      }
+      const scroller = root.querySelector<HTMLDivElement>('.board-scroll')!;
+      scroller.innerHTML = board(animated);
+      const active = scroller.querySelector<HTMLElement>('.tile.active')!;
+      scroller.scrollLeft = active.offsetLeft - (scroller.clientWidth - active.clientWidth) / 2;
+      if (position === 0) {
+        bonusShown = true;
+        effects.play([{ type: 'bonus', player: before.current, amount: START_BONUS }]);
+      }
+    }
+  return bonusShown;
+}
+async function takeTravel(destination: number) {
+  if (moving || !game || game.phase !== 'travel') return;
+  const before = game;
+  const result = chooseTravelDestination(before, destination);
+  if (result === before) return;
+  pickingTravelGame = null;
+  const notice = getIslandNotice(before, result);
+  pendingIslandNotice = notice ? { game: result, notice } : null;
+  if (!effects.motionEnabled) { updateGame(result, before); return; }
+  moving = true;
+  game = structuredClone(before);
+  render();
+  root.querySelectorAll<HTMLButtonElement>('button:not(.landmark-badge)').forEach(button => { button.disabled = true; });
+  effects.playSound('card');
+  let bonusShown = false;
+  try { bonusShown = await walkMovement(before, result); }
+  finally { moving = false; updateGame(result, before, bonusShown); }
+}
 async function throwDice() {
   if (moving || !game || game.phase !== 'roll') return;
   const before = game;
@@ -422,23 +489,7 @@ async function throwDice() {
     if (!isDouble) effects.playSound('land');
     await new Promise(resolve => window.setTimeout(resolve, isDouble ? 700 : 280));
     if (primary) primary.textContent = result.movement.length ? '이동 중…' : '결과 확인 중…';
-    for (const position of result.movement) {
-      await new Promise(resolve => window.setTimeout(resolve, 180));
-      game.players[before.current].position = position;
-      if (position === 0) {
-        // Show the crossing bonus immediately; result already contains it once.
-        game.players[before.current].money += START_BONUS;
-        refreshBalances(displayedBalances());
-      }
-      const scroller = root.querySelector<HTMLDivElement>('.board-scroll')!;
-      scroller.innerHTML = board(game);
-      const active = scroller.querySelector<HTMLElement>('.tile.active')!;
-      scroller.scrollLeft = active.offsetLeft - (scroller.clientWidth - active.clientWidth) / 2;
-      if (position === 0) {
-        bonusShown = true;
-        effects.play([{ type: 'bonus', player: before.current, amount: START_BONUS }]);
-      }
-    }
+    bonusShown = await walkMovement(before, result);
   } finally {
     moving = false;
     updateGame(result, before, bonusShown);
@@ -455,7 +506,9 @@ function playPanel(state: Game) {
   const tile = state.boardTiles[current.position];
   const winner = state.players.find(p => !p.bankrupt)!;
   const investing = state.phase === 'purchase' || state.phase === 'upgrade';
-  const action = state.phase === 'festival'
+  const action = state.phase === 'travel'
+    ? '<button class="primary" disabled>지도에서 무료 여행 목적지를 선택하세요</button>'
+    : state.phase === 'festival'
     ? '<button class="primary" disabled>세계 축제 확인 중…</button>'
     : state.phase === 'disaster'
     ? '<button class="primary" disabled>자연재해 확인 중…</button>'
@@ -489,13 +542,13 @@ document.addEventListener('keydown', event => {
   if (!game) return;
   const dialogs = [...root.querySelectorAll<HTMLDialogElement>('dialog[open]')];
   if (dialogs.length) {
-    if (dialogs.length !== 1 || !['event-card', 'disaster-notice', 'festival-notice'].includes(dialogs[0].id)) return;
+    if (dialogs.length !== 1 || !['event-card', 'disaster-notice', 'festival-notice', 'travel-deal-notice'].includes(dialogs[0].id)) return;
     event.preventDefault();
     if (spaceHeld || event.repeat) return;
     spaceHeld = true;
     const dialog = dialogs[0];
     if (moving || dialog.inert || dialog.classList.contains('closing')) return;
-    const confirm = dialog.querySelector<HTMLButtonElement>('#resolve-event, #resolve-disaster, #resolve-festival');
+    const confirm = dialog.querySelector<HTMLButtonElement>('#resolve-event, #resolve-disaster, #resolve-festival, #pick-travel');
     if (confirm && !confirm.disabled) confirm.click();
     return;
   }

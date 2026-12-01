@@ -30,7 +30,7 @@ export function getGameEffects(before: Game, after: Game, skipBonus = false): Ga
     const amount = after.players[before.pendingRent.owner].money - before.players[before.pendingRent.owner].money;
     if (amount > 0) effects.push({ type: 'rent', from: before.current, to: before.pendingRent.owner, amount });
   }
-  const moved = before.phase === 'roll' && after.phase !== 'roll';
+  const moved = (before.phase === 'roll' && after.phase !== 'roll') || (before.phase === 'travel' && after.phase !== 'travel');
   if (moved) {
     const player = after.players[before.current];
     if (after.movement.length && after.festival?.positions.includes(player.position)) effects.push({ type: 'festival-arrival', player: before.current, position: player.position });
