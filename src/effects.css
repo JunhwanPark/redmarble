@@ -21,10 +21,23 @@
 #festival-notice { text-align: center; border-top: 5px solid #dfb54d; }
 .festival-cities { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .festival-cities li { padding: 7px 10px; background: #fff1ca; border-radius: 8px; margin: 0; }
-.festival-badge { position: absolute; right: -3px; top: -6px; font-size: 16px; z-index: 5; pointer-events: none; }
-.festival-city::after { content: ''; position: absolute; inset: 1px; border: 2px dashed #d7a62b; border-radius: 5px; pointer-events: none; }
+.festival-badge { position: absolute; right: -3px; top: -6px; font-size: 16px; z-index: 5; pointer-events: none; transform-origin: center bottom; animation: festival-cheer 2.4s ease-in-out infinite; }
+.festival-city::after { content: ''; position: absolute; inset: 1px; border: 1px solid #dfb34c; box-shadow: 0 0 8px #efb63c80, inset 0 0 6px #f5d77855; border-radius: 5px; pointer-events: none; animation: festival-halo 2.4s ease-in-out infinite; }
+.festival-lights { position: absolute; inset: 3px; z-index: 3; pointer-events: none; }
+.festival-lights i { position: absolute; left: var(--bulb-x); top: var(--bulb-y); width: 5px; height: 5px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--bulb-color); border: .5px solid #a3753280; box-shadow: 0 0 4px 1px var(--bulb-color); opacity: .85; animation: festival-bulb 1.8s ease-in-out var(--bulb-delay) infinite; }
+@keyframes festival-bulb { 0%, 100% { opacity: .4; } 45%, 65% { opacity: 1; } }
+@keyframes festival-halo { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes festival-cheer { 0%, 100% { transform: rotate(-8deg); } 50% { transform: translateY(-2px) rotate(8deg); } }
+body[data-effects="light"] .festival-city::after, body[data-effects="light"] .festival-badge { animation: none; }
+body[data-effects="light"] .festival-lights i { animation-duration: 2.8s; box-shadow: 0 0 2px var(--bulb-color); }
 .festival-banner { max-width: 100%; margin: 4px 0; padding: 5px 8px; background: #fff1ca; color: #795315; border-radius: 8px; font-size: 11px; font-weight: 800; }
-@media (max-width: 767px) { .festival-banner { font-size: 9px; padding: 3px 5px; } .festival-badge { font-size: 13px; } }
+@media (max-width: 767px) {
+  .festival-banner { font-size: 9px; padding: 3px 5px; }
+  .festival-badge { font-size: 13px; }
+  .festival-lights i { width: 4px; height: 4px; }
+  body[data-effects="auto"] .festival-city::after, body[data-effects="auto"] .festival-badge { animation: none; }
+  body[data-effects="auto"] .festival-lights i { animation-duration: 2.8s; box-shadow: 0 0 2px var(--bulb-color); }
+}
 .dice-result .dice { position: relative; perspective: 500px; }
 .rolling { --roll-height: 13px; --roll-angle: 26deg; }
 .rolling.roll-light { --roll-height: 7px; --roll-angle: 16deg; }
@@ -67,6 +80,7 @@ body[data-effects="off"] *, body[data-effects="off"] *::before, body[data-effect
   .fx-stamp { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .festival-city::after, .festival-lights i, .festival-badge { animation: none !important; }
   .rolling .die-face, .rolling .die-face::after, .dice-settling .die-face, .dice-settling.double-celebration .die-face, .dice-settling .dice::after { animation: none; }
   .rolling .die-face::after, .dice-settling .dice::after { display: none; }
   .fx-layer { display: none; }
