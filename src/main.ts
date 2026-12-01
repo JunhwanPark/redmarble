@@ -62,11 +62,11 @@ function dismissDialog(dialog: HTMLDialogElement, afterClose: () => void = () =>
   const timeout = window.setTimeout(complete, 220);
   dialog.addEventListener('animationend', onEnd);
 }
-function updateGame(next: Game, before = game, skipBonus = false) {
+function updateGame(next: Game, before = game, skipBonus = false, skipEscape = false) {
   const landmarks = before?.phase === 'disaster' ? effects.captureLandmarks() : undefined;
   game = next;
   render();
-  if (before) effects.play(getGameEffects(before, next, skipBonus), landmarks);
+  if (before) effects.play(getGameEffects(before, next, skipBonus).filter(effect => !skipEscape || effect.type !== 'escape'), landmarks);
 }
 function header() {
   return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark" aria-hidden="true">🎲</span> redmarble<span class="brand-dot">.</span></a><div class="header-controls"><button class="quiet" id="effect-settings-button" aria-label="연출과 효과음 설정">✨ 연출</button><button class="quiet" id="rules">게임 방법 <span>↗</span></button></div></header><dialog id="effect-settings" aria-labelledby="effect-settings-title"><h2 id="effect-settings-title">연출 설정</h2><label class="effect-setting">연출 강도<select id="effect-level">${(['auto', 'light', 'full', 'off'] as const).map((level, i) => `<option value="${level}" ${effects.level === level ? 'selected' : ''}>${['자동 · 모바일은 가볍게', '가볍게', '화려하게', '끄기'][i]}</option>`).join('')}</select></label><label class="effect-setting">효과음<input id="effect-sound" type="checkbox" ${effects.sound ? 'checked' : ''} /></label><p class="muted">설정은 이 기기에 저장됩니다. 기기의 동작 줄이기 설정을 우선합니다.</p><button class="primary" id="close-effect-settings">완료</button></dialog>`;
@@ -445,14 +445,34 @@ async function takeTravel(destination: number) {
   try { bonusShown = await walkMovement(before, result); }
   finally { moving = false; updateGame(result, before, bonusShown); }
 }
+function announceIslandEscape(before: Game): Promise<void> {
+  root.insertAdjacentHTML('beforeend', `<dialog id="island-escape" aria-labelledby="island-escape-title"><div class="event-icon" aria-hidden="true">🏝️</div><p class="popup-traveler">${escape(before.players[before.current].name)}님의 무인도 소식</p><h2 id="island-escape-title">더블! 무인도 탈출 성공!</h2><p>확인하면 주사위 합만큼 이동하고,<br />도착한 칸의 처리를 이어가요.</p><button class="primary" id="confirm-island-escape" autofocus>확인하고 이동</button></dialog>`);
+  const dialog = root.querySelector<HTMLDialogElement>('#island-escape')!;
+  return new Promise(resolve => {
+    const confirm = () => dismissDialog(dialog, () => { dialog.remove(); resolve(); });
+    dialog.querySelector('#confirm-island-escape')!.addEventListener('click', confirm);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); confirm(); });
+    dialog.showModal();
+    effects.play([{ type: 'escape', player: before.current, position: before.players[before.current].position }]);
+  });
+}
 async function throwDice() {
   if (moving || !game || game.phase !== 'roll') return;
   const before = game;
   const result = roll(before, [randomDie(), randomDie()]);
+  const escaping = before.players[before.current].islandTurns > 0 && result.movement.length > 0;
   const notice = getIslandNotice(before, result);
-  pendingIslandNotice = notice ? { game: result, notice } : null;
+  pendingIslandNotice = notice && !escaping ? { game: result, notice } : null;
   if (!effects.motionEnabled) {
-    updateGame(result, before);
+    if (escaping) {
+      moving = true;
+      game = structuredClone(before);
+      game.dice = result.dice;
+      render();
+      await announceIslandEscape(before);
+      moving = false;
+    }
+    updateGame(result, before, false, escaping);
     return;
   }
   let bonusShown = false;
@@ -490,11 +510,15 @@ async function throwDice() {
     settledDice.classList.toggle('roll-light', effects.light);
     if (!isDouble) effects.playSound('land');
     await new Promise(resolve => window.setTimeout(resolve, isDouble ? 700 : 280));
+    if (escaping) {
+      await announceIslandEscape(before);
+      game.players[before.current].islandTurns = 0;
+    }
     if (primary) primary.textContent = result.movement.length ? '이동 중…' : '결과 확인 중…';
     bonusShown = await walkMovement(before, result);
   } finally {
     moving = false;
-    updateGame(result, before, bonusShown);
+    updateGame(result, before, bonusShown, escaping);
   }
 }
 function lobby() {

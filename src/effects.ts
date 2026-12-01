@@ -172,8 +172,8 @@ export class GameEffects {
           this.sprite(layer, `+${effect.amount}만 원`, point, '#b78016', [{ opacity: 0, transform: 'translate(-50%,0) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-24px) scale(1.1)', offset: .25 }, { opacity: 0, transform: 'translate(-50%,-80px) scale(1)' }], 1100, 0, 'fx-label');
           this.burst(layer, point, '#e2b743', this.light ? 8 : 16);
         } else {
-          const target = document.querySelector('#island-notice .event-icon');
-          const center = target ? this.point('#island-notice .event-icon') : point;
+          const target = document.querySelector('#island-escape .event-icon, #island-notice .event-icon');
+          const center = target ? this.point('#island-escape .event-icon, #island-notice .event-icon') : point;
           for (let i = 0; i < 5; i++) {
             const x = (i - 2) * 15;
             this.sprite(layer, '┃', { x: center.x + x, y: center.y }, '#657179', effect.type === 'escape' ? [

@@ -9,6 +9,7 @@
 .fx-label { font-size: 23px; padding: 8px 12px; border-radius: 12px; background: #fffdf7e8; box-shadow: 0 3px 16px #b7801626; }
 .fx-stamp { font-size: 16px; border: 3px solid currentColor; border-radius: 8px; padding: 7px 10px; background: #fffdf7ed; }
 .fx-bars { font-size: 76px; text-shadow: 1px 2px 2px #0004; }
+#island-escape { text-align: center; }
 .fx-confetti { font-size: 18px; text-shadow: none; }
 .fx-collapse { font-size: 36px; }
 .fx-debris { font-size: 16px; text-shadow: none; }
