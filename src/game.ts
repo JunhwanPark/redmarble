@@ -11,6 +11,8 @@ export const TRAVEL_FUND_FEE = 100;
 export const DISASTER_CHANCE = 0.05;
 export const DISASTER_MIN_LANDMARKS = 4;
 export const DISASTER_COOLDOWN = 8;
+export const FESTIVAL_CHANCE = 0.08;
+export const FESTIVAL_COOLDOWN = 12;
 export function startingMoney(playerCount: number): number {
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 4) throw new Error('2~4명이 필요합니다.');
   return 2000 + (playerCount - 2) * 500;
@@ -19,8 +21,8 @@ export const START_BONUS = 100;
 export function landmarkPrice(tile: Tile): number {
   return Math.ceil(tile.price * 0.75 / 10) * 10;
 }
-export function cityRent(game: Game, position: number): number {
-  return game.boardTiles[position].rent * (game.landmarks[position] ? 3 : 1);
+export function cityRent(game: Game, position: number, withLandmark = Boolean(game.landmarks[position])): number {
+  return game.boardTiles[position].rent * (withLandmark ? 3 : 1) * (game.festival?.positions.includes(position) ? 2 : 1);
 }
 export function boardSideForWidth(width: number): BoardSide {
   return width >= WIDE_BOARD_MIN_WIDTH ? WIDE_BOARD_SIDE : 6;
@@ -104,11 +106,14 @@ export type Game = {
   pendingFund?: { gift: boolean; amount: number } | null;
   activeDisaster: { player: number; position: number }[] | null;
   lastDisasterTurn: number | null;
+  festival: { positions: number[]; remainingPlayers: number[]; startedTurn: number } | null;
+  pendingFestival: number[] | null;
+  lastFestivalTurn: number | null;
   extraRoll: boolean;
   travelFund: number;
   movement: number[];
   players: Player[]; owners: Record<number, number>; current: number;
-  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'fund' | 'disaster' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
+  phase: 'roll' | 'purchase' | 'upgrade' | 'event' | 'rent' | 'fund' | 'disaster' | 'festival' | 'end' | 'finished'; dice: number[]; log: string[]; turns: number;
 };
 export function createGame(names: string[], boardSide: BoardSide = WIDE_BOARD_SIDE, random: () => number = Math.random): Game {
   if (names.length < 2 || names.length > 4) throw new Error('2~4명이 필요합니다.');
@@ -123,7 +128,7 @@ export function createGame(names: string[], boardSide: BoardSide = WIDE_BOARD_SI
     boardTiles[position] = { name: '여행의 변수', icon: '🃏', price: 0, rent: 0, group: 'event' };
   }
   const eventDeck = shuffledEvents(random);
-  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, activeDisaster: null, lastDisasterTurn: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: initialMoney, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: [`모두 출발! ${names.length}명, 각자 ${initialMoney.toLocaleString('ko-KR')}만 원으로 여행을 시작해요.`], turns: 1 };
+  return { boardSide, boardTiles, eventDeck, usedEvents: [], activeEvent: null, pendingRent: null, activeDisaster: null, lastDisasterTurn: null, festival: null, pendingFestival: null, lastFestivalTurn: null, landmarks: {}, extraRoll: false, travelFund: 0, movement: [], players: names.map((name, i) => ({ name: name.trim().slice(0, 12) || `여행자 ${i + 1}`, money: initialMoney, position: 0, bankrupt: false, islandTurns: 0 })), owners: {}, current: 0, phase: 'roll', dice: [1, 1], log: [`모두 출발! ${names.length}명, 각자 ${initialMoney.toLocaleString('ko-KR')}만 원으로 여행을 시작해요.`], turns: 1 };
 }
 function addLog(game: Game, message: string) { game.log = [message, ...game.log].slice(0, 30); }
 export function roll(game: Game, dice: number[], random: () => number = Math.random): Game {
@@ -342,7 +347,7 @@ export function resolveDisaster(game: Game): Game {
 }
 export function endTurn(game: Game, random: () => number = Math.random): Game {
   if (game.phase !== 'end' && game.phase !== 'purchase' && game.phase !== 'upgrade') return game;
-  if (game.phase === 'end' && !game.extraRoll && (game.lastDisasterTurn === null || game.turns - game.lastDisasterTurn >= DISASTER_COOLDOWN)) {
+  if (game.phase === 'end' && !game.extraRoll && game.lastFestivalTurn !== game.turns && (game.lastDisasterTurn === null || game.turns - game.lastDisasterTurn >= DISASTER_COOLDOWN)) {
     const groups = game.players.map((player, id) => player.bankrupt ? [] : Object.keys(game.landmarks).map(Number).filter(position => game.landmarks[position] && game.owners[position] === id && game.boardTiles[position]?.price));
     if (groups.filter(group => group.length).length >= 2 && groups.flat().length >= DISASTER_MIN_LANDMARKS && random() < DISASTER_CHANCE) {
       const next = structuredClone(game);
@@ -351,7 +356,25 @@ export function endTurn(game: Game, random: () => number = Math.random): Game {
       return next;
     }
   }
+  if (game.phase === 'end' && !game.extraRoll && !game.festival && game.lastDisasterTurn !== game.turns && (game.lastFestivalTurn === null || game.turns - game.lastFestivalTurn >= FESTIVAL_COOLDOWN)) {
+    const cities = Object.keys(game.owners).map(Number).filter(position => game.boardTiles[position]?.price && !game.players[game.owners[position]].bankrupt);
+    if (cities.length >= 6 && new Set(cities.map(position => game.owners[position])).size >= 2 && random() < FESTIVAL_CHANCE) {
+      const pool = [...cities];
+      const positions = Array.from({ length: 3 }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
+      const next = structuredClone(game);
+      next.pendingFestival = positions;
+      next.phase = 'festival';
+      return next;
+    }
+  }
   const next = structuredClone(game);
+  if (next.festival && (!next.extraRoll || next.players[next.current].bankrupt) && next.festival.startedTurn !== next.turns) {
+    next.festival.remainingPlayers = next.festival.remainingPlayers.filter(id => id !== next.current && !next.players[id].bankrupt);
+    if (!next.festival.remainingPlayers.length) {
+      next.festival = null;
+      addLog(next, '🎉 세계 축제가 끝났어요. 통행료가 원래 요금으로 돌아갑니다.');
+    }
+  }
   if (next.extraRoll && !next.players[next.current].bankrupt) {
     addLog(next, `${next.players[next.current].name}, 도착 칸 처리를 마쳤어요. 추가 주사위를 굴려주세요.`);
   }
@@ -360,5 +383,15 @@ export function endTurn(game: Game, random: () => number = Math.random): Game {
   }
   next.extraRoll = false;
   next.phase = 'roll'; next.turns += 1;
+  return next;
+}
+export function resolveFestival(game: Game): Game {
+  if (game.phase !== 'festival' || !game.pendingFestival) return game;
+  const next = structuredClone(game);
+  next.festival = { positions: [...game.pendingFestival], remainingPlayers: game.players.flatMap((player, id) => player.bankrupt ? [] : [id]), startedTurn: game.turns };
+  next.pendingFestival = null;
+  next.lastFestivalTurn = game.turns;
+  next.phase = 'end';
+  addLog(next, `🎉 세계 축제 개최! ${next.festival.positions.map(position => next.boardTiles[position].name).join(', ')}의 통행료가 한 바퀴 동안 2배예요.`);
   return next;
 }

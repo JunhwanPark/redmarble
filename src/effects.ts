@@ -108,7 +108,15 @@ export class GameEffects {
       const layer = this.layer();
       const player = effect.type === 'rent' ? effect.to : effect.type === 'disaster' ? 0 : effect.player;
       const color = palette[player] ?? palette[0];
-      if (effect.type === 'disaster') {
+      if (effect.type === 'festival-start' || effect.type === 'festival-arrival') {
+        const positions = effect.type === 'festival-start' ? effect.positions : [effect.position];
+        for (const position of positions) {
+          const point = this.point(`.tile[data-position="${position}"]`);
+          this.burst(layer, point, '#e2b743', this.light ? 8 : 16);
+          this.burst(layer, { x: point.x, y: point.y - 12 }, '#d94e70', this.light ? 5 : 10);
+        }
+        if (effect.type === 'festival-start') this.sprite(layer, '🎉 세계 축제!', this.point('.board-center'), '#b77d18', [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1)', offset: .25 }, { opacity: 0, transform: 'translate(-50%,-100%) scale(1)' }], 1300, 0, 'fx-label');
+      } else if (effect.type === 'disaster') {
         for (const { position } of effect.targets) {
           const point = landmarkPoints.get(position) ?? this.point(`.tile[data-position="${position}"]`);
           this.sprite(layer, '🏛️', point, '#687077', [

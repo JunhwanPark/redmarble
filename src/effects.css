@@ -18,6 +18,13 @@
 .disaster-victims li { margin: 0; padding: 9px 12px; border-radius: 8px; background: #eef0ed; }
 .disaster-victims strong { display: block; font-size: 13px; }
 .disaster-victims span { font-size: 12px; }
+#festival-notice { text-align: center; border-top: 5px solid #dfb54d; }
+.festival-cities { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.festival-cities li { padding: 7px 10px; background: #fff1ca; border-radius: 8px; margin: 0; }
+.festival-badge { position: absolute; right: -3px; top: -6px; font-size: 16px; z-index: 5; pointer-events: none; }
+.festival-city::after { content: ''; position: absolute; inset: 1px; border: 2px dashed #d7a62b; border-radius: 5px; pointer-events: none; }
+.festival-banner { max-width: 100%; margin: 4px 0; padding: 5px 8px; background: #fff1ca; color: #795315; border-radius: 8px; font-size: 11px; font-weight: 800; }
+@media (max-width: 767px) { .festival-banner { font-size: 9px; padding: 3px 5px; } .festival-badge { font-size: 13px; } }
 .dice-result .dice { position: relative; perspective: 500px; }
 .rolling { --roll-height: 13px; --roll-angle: 26deg; }
 .rolling.roll-light { --roll-height: 7px; --roll-angle: 16deg; }
