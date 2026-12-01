@@ -129,7 +129,7 @@ function render() {
     const change = preview.players[game.current].money - game.players[game.current].money;
     const direction = change > 0 ? 'income' : change < 0 ? 'expense' : 'neutral';
     const description = escape(card?.description ?? '카드를 확인하고 여행을 계속해요.').replace(/(\d[\d,]*만 원)/g, '<strong class="amount-' + direction + '">$1</strong>');
-    root.insertAdjacentHTML('beforeend', `<dialog id="event-card" class="event-card" aria-labelledby="event-title"><div class="event-icon" aria-hidden="true">🃏</div><p class="eyebrow">${travelerName}님의 여행의 변수 · ${game.usedEvents.length}/30</p><h2 id="event-title">${escape(card?.title ?? '여행의 변수 카드')}</h2><p>${description}</p><p class="rent-amount">예상 금액 변화 <strong class="amount-${direction}">${change > 0 ? '+' : change < 0 ? '−' : ''}${money(Math.abs(change))}<small>만 원</small></strong></p><button class="primary" id="resolve-event" autofocus>확인하고 효과 적용</button></dialog>`);
+    root.insertAdjacentHTML('beforeend', `<dialog id="event-card" class="event-card" aria-labelledby="event-title"><div class="event-icon" aria-hidden="true">🃏</div><p class="eyebrow">${travelerName}님의 여행의 변수 · ${game.usedEvents.length}/30</p><h2 id="event-title">${escape(card?.title ?? '여행의 변수 카드')}</h2><p>${description}</p><p class="rent-amount">예상 금액 변화 <strong class="amount-${direction}">${change > 0 ? '+' : change < 0 ? '−' : ''}${money(Math.abs(change))}<small>만 원</small></strong></p><button class="primary" id="resolve-event" aria-keyshortcuts="Space" autofocus>확인하고 효과 적용</button></dialog>`);
     const dialog = root.querySelector<HTMLDialogElement>('#event-card')!;
     dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.querySelector('#resolve-event')!.addEventListener('click', () => dismissDialog(dialog, () => { updateGame(resolveEvent(game!)); }));
@@ -462,7 +462,19 @@ function playPanel(state: Game) {
 let spaceHeld = false;
 document.addEventListener('keydown', event => {
   if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
-  if (!game || document.querySelector('dialog[open]')) return;
+  if (!game) return;
+  const dialogs = [...root.querySelectorAll<HTMLDialogElement>('dialog[open]')];
+  if (dialogs.length) {
+    if (dialogs.length !== 1 || dialogs[0].id !== 'event-card') return;
+    event.preventDefault();
+    if (spaceHeld || event.repeat) return;
+    spaceHeld = true;
+    const dialog = dialogs[0];
+    if (moving || dialog.inert || dialog.classList.contains('closing')) return;
+    const confirm = dialog.querySelector<HTMLButtonElement>('#resolve-event');
+    if (confirm && !confirm.disabled) confirm.click();
+    return;
+  }
   const target = event.target instanceof Element ? event.target : null;
   if (target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
   const focusedControl = target?.closest('button, a, [role="button"]');
