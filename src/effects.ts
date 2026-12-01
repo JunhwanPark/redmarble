@@ -188,13 +188,27 @@ export class GameEffects {
   revealCard(dialog: HTMLDialogElement) {
     this.playSound('card');
     if (!this.motionEnabled) return;
+    const deck = document.querySelector<HTMLElement>('.variable-deck');
+    // Measure the resting dialog, before its entry transform affects the bounds.
+    dialog.style.animation = 'none';
+    const target = dialog.getBoundingClientRect();
+    const source = deck?.getBoundingClientRect();
+    if (source && source.bottom > 0 && source.top < innerHeight && source.right > 0 && source.left < innerWidth) {
+      dialog.style.setProperty('--card-origin-x', `${source.left + source.width / 2 - target.left - target.width / 2}px`);
+      dialog.style.setProperty('--card-origin-y', `${source.top + source.height / 2 - target.top - target.height / 2}px`);
+      dialog.style.setProperty('--card-origin-scale-x', String(source.width / target.width));
+      dialog.style.setProperty('--card-origin-scale-y', String(source.height / target.height));
+    }
+    dialog.style.removeProperty('animation');
     dialog.classList.add('card-reveal');
+    deck?.classList.add('deck-drawing');
     dialog.inert = true;
     window.setTimeout(() => {
+      deck?.classList.remove('deck-drawing');
       if (dialog.isConnected) {
         dialog.classList.replace('card-reveal', 'card-revealed');
         dialog.inert = false;
       }
-    }, 650);
+    }, 850);
   }
 }

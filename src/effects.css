@@ -74,12 +74,28 @@ body[data-effects="light"] .festival-lights i { animation-duration: 2.8s; box-sh
   100% { transform: translateY(0) scale(1); }
 }
 @keyframes dice-landing-ring { from { opacity: .65; transform: translateX(-50%) scale(.45); } to { opacity: 0; transform: translateX(-50%) scale(1.5); } }
-dialog.card-reveal { animation: variable-card-flip 650ms ease-in-out both; backface-visibility: hidden; }
+.board-center { position: relative; }
+.variable-deck { position: absolute; width: 56px; height: 76px; left: 12%; top: 18%; transform: rotate(-10deg); pointer-events: none; }
+.variable-deck-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #edd6a0; border-radius: 7px; background: repeating-linear-gradient(45deg, #5f7370, #5f7370 6px, #586b68 6px, #586b68 12px); box-shadow: 0 2px 5px #293d3526; color: #fff1c4; }
+.variable-deck-card:nth-child(1) { transform: translate(6px, 5px) rotate(6deg); }
+.variable-deck-card:nth-child(2) { transform: translate(3px, 2px) rotate(3deg); }
+.variable-deck-card b { font-size: 22px; line-height: 1; }
+.variable-deck-card small { font-size: 9px; line-height: 1.3; margin-top: 4px; font-weight: 800; }
+.deck-drawing .variable-deck-top { animation: deck-draw 850ms ease-out both; }
+@keyframes deck-draw { 0% { opacity: 1; transform: translateY(0); } 25% { opacity: 0; transform: translateY(-12px) rotate(5deg); } 65% { opacity: 0; } 100% { opacity: 1; transform: translateY(0); } }
+.travel-selecting .board-center > .variable-deck { display: none; }
+@media (max-width: 767px) {
+  .variable-deck { width: 28px; height: 38px; top: 8px; left: 8px; }
+  .variable-deck-card { border-width: 1px; border-radius: 4px; }
+  .variable-deck-card b { font-size: 12px; }
+  .variable-deck-card small { font-size: 6px; margin-top: 2px; }
+}
+dialog.card-reveal { animation: variable-card-flip 850ms ease-in-out both; backface-visibility: hidden; }
 dialog.card-revealed:not(.closing) { animation: none; }
-dialog.card-reveal::before { content: '🃏 여행의 변수'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: repeating-linear-gradient(45deg, #5f7370, #5f7370 10px, #586b68 10px, #586b68 20px); color: #fff4c7; font-size: 24px; font-weight: 900; animation: variable-card-back 650ms steps(1,end) both; z-index: 5; }
+dialog.card-reveal::before { content: '🃏 여행의 변수'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: repeating-linear-gradient(45deg, #5f7370, #5f7370 10px, #586b68 10px, #586b68 20px); color: #fff4c7; font-size: 24px; font-weight: 900; animation: variable-card-back 850ms steps(1,end) both; z-index: 5; }
 @keyframes variable-card-flip {
-  0% { opacity: 0; transform: perspective(900px) rotateY(-18deg) scale(.9); }
-  18% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(.98); }
+  0% { opacity: 1; transform: translate(var(--card-origin-x, 0px), var(--card-origin-y, 0px)) rotate(-10deg) scale(var(--card-origin-scale-x, .92), var(--card-origin-scale-y, .92)); }
+  30% { opacity: 1; transform: translate(0, 0) perspective(900px) rotateY(0deg) scale(.98); }
   49% { transform: perspective(900px) rotateY(85deg) scale(.98); }
   50% { transform: perspective(900px) rotateY(-85deg) scale(.98); }
   100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
@@ -92,6 +108,7 @@ body[data-effects="off"] *, body[data-effects="off"] *::before, body[data-effect
   .fx-stamp { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .deck-drawing .variable-deck-top { animation: none; }
   .festival-city::after, .festival-lights i, .festival-badge { animation: none !important; }
   .rolling .die-face, .rolling .die-face::after, .dice-settling .die-face, .dice-settling.double-celebration .die-face, .dice-settling .dice::after { animation: none; }
   .rolling .die-face::after, .dice-settling .dice::after { display: none; }
