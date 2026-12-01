@@ -2,6 +2,7 @@ import { START_BONUS } from './game.ts';
 import type { Game } from './game.ts';
 
 export type GameEffect =
+  | { type: 'disaster'; targets: { player: number; position: number }[] }
   | { type: 'purchase' | 'landmark'; position: number; player: number }
   | { type: 'rent'; from: number; to: number; amount: number }
   | { type: 'bonus'; player: number; amount: number }
@@ -11,6 +12,10 @@ export type GameEffect =
 export function getGameEffects(before: Game, after: Game, skipBonus = false): GameEffect[] {
   if (before === after) return [];
   const effects: GameEffect[] = [];
+  if (before.phase === 'disaster' && before.activeDisaster && after.activeDisaster === null) {
+    const targets = before.activeDisaster.filter(({ position }) => before.landmarks[position] && !after.landmarks[position]);
+    if (targets.length) effects.push({ type: 'disaster', targets });
+  }
   for (const [key, owner] of Object.entries(after.owners)) {
     const position = Number(key);
     if (before.owners[position] !== owner) effects.push({ type: 'purchase', position, player: owner });

@@ -34,7 +34,7 @@ export class GameEffects {
   }
   playSound(kind: string) {
     if (!this.sound || !this.audio || this.audio.state !== 'running' || document.hidden) return;
-    const notes = kind === 'victory' ? [523, 659, 784, 1047] : kind === 'land' ? [180, 110] : kind === 'island' ? [330, 220] : kind === 'rent' ? [660, 440] : [523, 784];
+    const notes = kind === 'disaster' ? [165, 130, 98] : kind === 'victory' ? [523, 659, 784, 1047] : kind === 'land' ? [180, 110] : kind === 'island' ? [330, 220] : kind === 'rent' ? [660, 440] : [523, 784];
     try {
       notes.forEach((frequency, i) => {
         const oscillator = this.audio!.createOscillator();
@@ -93,14 +93,43 @@ export class GameEffects {
       ], 750, i * 10, 'fx-particle');
     }
   }
-  play(effects: GameEffect[]) {
+  captureLandmarks() {
+    const points = new Map<number, Point>();
+    document.querySelectorAll<HTMLElement>('.landmark-badge[data-landmark]').forEach(icon => {
+      const rect = icon.getBoundingClientRect();
+      points.set(Number(icon.dataset.landmark), { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+    });
+    return points;
+  }
+  play(effects: GameEffect[], landmarkPoints = new Map<number, Point>()) {
     for (const effect of effects) {
       this.playSound(effect.type);
       if (!this.motionEnabled || document.hidden) continue;
       const layer = this.layer();
-      const player = effect.type === 'rent' ? effect.to : effect.player;
+      const player = effect.type === 'rent' ? effect.to : effect.type === 'disaster' ? 0 : effect.player;
       const color = palette[player] ?? palette[0];
-      if (effect.type === 'rent') {
+      if (effect.type === 'disaster') {
+        for (const { position } of effect.targets) {
+          const point = landmarkPoints.get(position) ?? this.point(`.tile[data-position="${position}"]`);
+          this.sprite(layer, '🏛️', point, '#687077', [
+            { opacity: 1, transform: 'translate(-50%,-50%) rotate(0deg)' },
+            { opacity: 1, transform: 'translate(-60%,-48%) rotate(-12deg)', offset: .2 },
+            { opacity: .8, transform: 'translate(-40%,-35%) rotate(15deg)', offset: .45 },
+            { opacity: 0, transform: 'translate(-50%,20px) rotate(-25deg) scale(.2)' },
+          ], 1000, 0, 'fx-collapse');
+          for (let i = 0; i < (this.light ? 5 : 10); i++) {
+            this.sprite(layer, i % 3 ? '▰' : '☁', point, i % 3 ? '#687077' : '#c4c8cb', [
+              { opacity: 0, transform: 'translate(-50%,-50%) scale(.3)' },
+              { opacity: .9, offset: .25 },
+              { opacity: 0, transform: `translate(${Math.cos(i * 2.4) * (this.light ? 30 : 50)}px,${i % 3 ? 40 : -30}px) rotate(${i * 37}deg) scale(${i % 3 ? .4 : 1.8})` },
+            ], 1100, 120 + i * 20, 'fx-debris');
+          }
+          document.querySelector(`.tile[data-position="${position}"]`)?.animate([
+            { transform: 'translateX(0)' }, { transform: 'translateX(-3px)' },
+            { transform: 'translateX(3px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(0)' },
+          ], { duration: 380 });
+        }
+      } else if (effect.type === 'rent') {
         const from = this.point(`.player-row[data-player="${effect.from}"]`);
         const to = this.point(`.player-row[data-player="${effect.to}"]`);
         for (let i = 0; i < (this.light ? 4 : 8); i++) {

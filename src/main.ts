@@ -8,7 +8,7 @@ import { getIslandNotice } from './island-notice.ts';
 import { interpolateBalance } from './balances.ts';
 import { loadPackagedPhoto } from './packaged-photos.ts';
 import { startCountdown } from './countdown.ts';
-import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase, settleRent, settleFund, startingMoney } from './game.ts';
+import { createGame, roll, buy, endTurn, getBoardTiles, getBoardPositions, boardSideForWidth, WIDE_BOARD_MIN_WIDTH, TRAVEL_FUND_FEE, START_BONUS, landmarkPrice, cityRent, buildLandmark, resolveEvent, declinePurchase, settleRent, settleFund, startingMoney, resolveDisaster } from './game.ts';
 import type { Game, Tile } from './game.ts';
 
 const root = document.querySelector<HTMLDivElement>('#app')!;
@@ -62,9 +62,10 @@ function dismissDialog(dialog: HTMLDialogElement, afterClose: () => void = () =>
   dialog.addEventListener('animationend', onEnd);
 }
 function updateGame(next: Game, before = game, skipBonus = false) {
+  const landmarks = before?.phase === 'disaster' ? effects.captureLandmarks() : undefined;
   game = next;
   render();
-  if (before) effects.play(getGameEffects(before, next, skipBonus));
+  if (before) effects.play(getGameEffects(before, next, skipBonus), landmarks);
 }
 function header() {
   return `<header><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="레드마블 홈"><span class="brand-mark" aria-hidden="true">🎲</span> redmarble<span class="brand-dot">.</span></a><div class="header-controls"><button class="quiet" id="effect-settings-button" aria-label="연출과 효과음 설정">✨ 연출</button><button class="quiet" id="rules">게임 방법 <span>↗</span></button></div></header><dialog id="effect-settings" aria-labelledby="effect-settings-title"><h2 id="effect-settings-title">연출 설정</h2><label class="effect-setting">연출 강도<select id="effect-level">${(['auto', 'light', 'full', 'off'] as const).map((level, i) => `<option value="${level}" ${effects.level === level ? 'selected' : ''}>${['자동 · 모바일은 가볍게', '가볍게', '화려하게', '끄기'][i]}</option>`).join('')}</select></label><label class="effect-setting">효과음<input id="effect-sound" type="checkbox" ${effects.sound ? 'checked' : ''} /></label><p class="muted">설정은 이 기기에 저장됩니다. 기기의 동작 줄이기 설정을 우선합니다.</p><button class="primary" id="close-effect-settings">완료</button></dialog>`;
@@ -122,7 +123,15 @@ function render() {
   cancelHandoff?.();
   cancelHandoff = null;
   document.body.classList.toggle('playing', game !== null);
-  root.innerHTML = `${header()}<main><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 3) * 4}개 · 여행의 변수 4개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. ${game?.players.length ?? playerCount}명은 각자 ${money(startingMoney(game?.players.length ?? playerCount))}만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>무인도에서는 매 차례 더블로 탈출을 시도해요. 실패하면 한 차례 쉬며, 3회 실패 후 다음 차례에는 자유롭게 이동해요. 도착한 차례에는 탈출을 시도하지 않아요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>각 변의 여행의 변수 칸에서 카드 효과를 확인해요. 30장 안에서는 중복 없이 나오며 모두 소진하면 다시 섞어 새 묶음을 시작해요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>출발점을 지나면 ${START_BONUS}만 원을 받아요. 여행기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 도시와 대표 명소를 함께 구매하거나 자기 도시에 다시 도착해 추가할 수 있어요. 명소가 있으면 통행료는 3배입니다. 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
+  root.innerHTML = `${header()}<main><div class="game-layout"><section class="board-wrap"><div class="board-scroll" tabindex="0" role="region" aria-label="여행 보드, 좌우로 스크롤할 수 있어요">${board(game)}</div><p class="scroll-hint">한 변 ${selectedBoardSide()}칸 · 도시 ${(selectedBoardSide() - 3) * 4}개 · 여행의 변수 4개 · 코너 4개${game ? ' · 이번 여행의 판 크기는 유지돼요' : ' · 화면 너비에 맞춰 준비해요'}</p><p class="board-note"><span>✦</span> ${game ? '도시를 모으고, 다음 여행을 계획해요.' : '휴대폰 하나로, 온 가족이 함께하는 보드게임'}</p></section><aside>${game ? playPanel(game) : lobby()}</aside></div><footer><span>REDMARBLE · 가족의 즐거운 한 판</span><span>개발 프로토타입 v0.1</span></footer></main><dialog id="help"><div class="dialog-content"><span class="eyebrow">HOW TO PLAY</span><h2>우리 가족 여행 규칙</h2><p>한 기기를 돌려가며 2~4명이 플레이해요. ${game?.players.length ?? playerCount}명은 각자 ${money(startingMoney(game?.players.length ?? playerCount))}만 원으로 시작합니다.</p><ol><li>주사위 두 개를 굴려 나온 합만큼 이동해요.</li><li>무인도에서는 매 차례 더블로 탈출을 시도해요. 실패하면 한 차례 쉬며, 3회 실패 후 다음 차례에는 자유롭게 이동해요. 도착한 차례에는 탈출을 시도하지 않아요.</li><li>주인 없는 도시는 구매하거나 지나칠 수 있어요.</li><li>각 변의 여행의 변수 칸에서 카드 효과를 확인해요. 30장 안에서는 중복 없이 나오며 모두 소진하면 다시 섞어 새 묶음을 시작해요.</li><li>다른 사람의 도시에서는 통행료를 내요.</li><li>명소가 여러 개 모이면 드물게 자연재해가 발생해요. 명소를 가진 여행자는 무작위로 하나씩 잃지만, 현금과 도시는 유지됩니다. 다시 방문하면 재건할 수 있어요.</li><li>출발점을 지나면 ${START_BONUS}만 원을 받아요. 여행기금에서는 최대 ${TRAVEL_FUND_FEE}만 원을 공동 적립하고, 여행선물에 도착하면 누적액 전부를 받아요. 수령 후 적립액은 0원이 돼요.</li><li>이동 후 잔액이 0원이 되면 여행을 마치고 도시를 반납해요. 마지막으로 남은 여행자가 승리해요.</li></ol><p class="muted">같은 숫자가 나오면 더블! 도착 칸 처리를 마친 뒤 한 번 더 던져요. 연속 더블도 허용하며, 탈락하면 추가 기회는 사라져요. 도시와 대표 명소를 함께 구매하거나 자기 도시에 다시 도착해 추가할 수 있어요. 명소가 있으면 통행료는 3배입니다. 대출은 없습니다. 진행 상황은 새로고침하면 초기화됩니다.</p><button class="primary" id="close-help">알겠어요</button></div></dialog>`;
+  if (game?.phase === 'disaster' && game.activeDisaster && !moving) {
+    const victims = game.activeDisaster.map(({ player, position }) => `<li><strong>${escape(game!.players[player].name)}</strong><span>${escape(game!.boardTiles[position].name)} · ${escape(game!.boardTiles[position].landmark ?? game!.boardTiles[position].name)}</span></li>`).join('');
+    root.insertAdjacentHTML('beforeend', `<dialog id="disaster-notice" aria-labelledby="disaster-title"><div class="event-icon" aria-hidden="true">🌪️</div><h2 id="disaster-title">자연재해 발생!</h2><p>갑작스러운 재해로 각 여행자의 명소 한 곳이 피해를 입었어요.</p><ul class="disaster-victims">${victims}</ul><p class="muted">현금과 도시 소유권은 유지됩니다. 피해 명소만 사라지며 통행료는 도시의 기본 요금으로 돌아갑니다. 다음 방문에 다시 건설할 수 있어요.</p><button class="primary" id="resolve-disaster" aria-keyshortcuts="Space" autofocus>확인하고 재해 결과 보기</button></dialog>`);
+    const dialog = root.querySelector<HTMLDialogElement>('#disaster-notice')!;
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    dialog.querySelector('#resolve-disaster')!.addEventListener('click', () => dismissDialog(dialog, () => updateGame(resolveDisaster(game!))));
+    dialog.showModal();
+  }
   if (game?.phase === 'event' && !moving && !islandNotice) {
     const card = game.activeEvent;
     const preview = resolveEvent(game);
@@ -233,7 +242,7 @@ function render() {
     document.querySelector('#start')!.addEventListener('click', () => { game = createGame(names.slice(0, playerCount), selectedBoardSide()); render(); });
   } else {
     document.querySelector('#roll')?.addEventListener('click', () => { void throwDice(); });
-    document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; game = endTurn(game!); render(); });
+    document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; updateGame(endTurn(game!)); });
     document.querySelector('#restart')?.addEventListener('click', () => { if (game?.phase === 'finished' || window.confirm('진행 중인 여행을 끝내고 새로 시작할까요?')) { game = null; render(); } });
   }
   refreshBalances(previousBalances);
@@ -273,8 +282,7 @@ function render() {
       },
       onComplete: () => {
         if (game !== expectedGame || game.phase !== 'end' || moving) return;
-        game = endTurn(game);
-        render();
+        updateGame(endTurn(game));
       },
     });
   }
@@ -435,7 +443,9 @@ function playPanel(state: Game) {
   const tile = state.boardTiles[current.position];
   const winner = state.players.find(p => !p.bankrupt)!;
   const investing = state.phase === 'purchase' || state.phase === 'upgrade';
-  const action = state.phase === 'fund'
+  const action = state.phase === 'disaster'
+    ? '<button class="primary" disabled>자연재해 확인 중…</button>'
+    : state.phase === 'fund'
     ? '<button class="primary" disabled>여행기금·선물 확인 중…</button>'
     : state.phase === 'rent'
     ? '<button class="primary" disabled>통행료 확인 중…</button>'
@@ -465,13 +475,13 @@ document.addEventListener('keydown', event => {
   if (!game) return;
   const dialogs = [...root.querySelectorAll<HTMLDialogElement>('dialog[open]')];
   if (dialogs.length) {
-    if (dialogs.length !== 1 || dialogs[0].id !== 'event-card') return;
+    if (dialogs.length !== 1 || !['event-card', 'disaster-notice'].includes(dialogs[0].id)) return;
     event.preventDefault();
     if (spaceHeld || event.repeat) return;
     spaceHeld = true;
     const dialog = dialogs[0];
     if (moving || dialog.inert || dialog.classList.contains('closing')) return;
-    const confirm = dialog.querySelector<HTMLButtonElement>('#resolve-event');
+    const confirm = dialog.querySelector<HTMLButtonElement>('#resolve-event, #resolve-disaster');
     if (confirm && !confirm.disabled) confirm.click();
     return;
   }

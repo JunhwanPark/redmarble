@@ -10,6 +10,14 @@
 .fx-stamp { font-size: 16px; border: 3px solid currentColor; border-radius: 8px; padding: 7px 10px; background: #fffdf7ed; }
 .fx-bars { font-size: 76px; text-shadow: 1px 2px 2px #0004; }
 .fx-confetti { font-size: 18px; text-shadow: none; }
+.fx-collapse { font-size: 36px; }
+.fx-debris { font-size: 16px; text-shadow: none; }
+#disaster-notice { text-align: center; border-top: 5px solid #687077; }
+#disaster-notice h2 { color: #5b4542; }
+.disaster-victims { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; text-align: left; }
+.disaster-victims li { margin: 0; padding: 9px 12px; border-radius: 8px; background: #eef0ed; }
+.disaster-victims strong { display: block; font-size: 13px; }
+.disaster-victims span { font-size: 12px; }
 .dice-result .dice { position: relative; perspective: 500px; }
 .rolling { --roll-height: 13px; --roll-angle: 26deg; }
 .rolling.roll-light { --roll-height: 7px; --roll-angle: 16deg; }
