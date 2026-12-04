@@ -1,4 +1,5 @@
 import './style.css';
+import { botDecision, normalizeBots } from './bots.ts';
 import { flagCode } from './flags.ts';
 import './effects.css';
 import { GameEffects } from './effects.ts';
@@ -18,6 +19,8 @@ document.addEventListener('keydown', () => effects.unlock());
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => effects.sync());
 let game: Game | null = null;
 let playerCount = 2;
+let bots = [false, false, false, false];
+let botTimer: number | null = null;
 let historyExpanded = false;
 let moving = false;
 let pickingTravelGame: Game | null = null;
@@ -130,6 +133,7 @@ root.addEventListener('keydown', event => {
   void takeTravel(Number(tile.dataset.position));
 });
 function render() {
+  if (botTimer !== null) { window.clearTimeout(botTimer); botTimer = null; }
   if (game?.phase !== 'travel') pickingTravelGame = null;
   const travelerName = game ? escape(game.players[game.current].name) : '';
   const islandNotice = !moving && pendingIslandNotice?.game === game ? pendingIslandNotice.notice : null;
@@ -278,9 +282,15 @@ function render() {
     historyExpanded = (event.currentTarget as HTMLDetailsElement).open;
   });
   if (!game) {
-    document.querySelectorAll<HTMLButtonElement>('[data-count]').forEach(button => button.addEventListener('click', () => { playerCount = Number(button.dataset.count); render(); }));
+    document.querySelectorAll<HTMLButtonElement>('[data-count]').forEach(button => button.addEventListener('click', () => { playerCount = Number(button.dataset.count); bots = normalizeBots(bots, playerCount); render(); }));
     document.querySelectorAll<HTMLInputElement>('[data-name]').forEach(input => input.addEventListener('input', () => { names[Number(input.dataset.name)] = input.value; }));
-    document.querySelector('#start')!.addEventListener('click', () => { game = createGame(names.slice(0, playerCount), selectedBoardSide()); render(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-bot]').forEach(button => button.addEventListener('click', () => {
+      const id = Number(button.dataset.bot);
+      if (!bots[id] && bots.slice(0, playerCount).filter(bot => !bot).length <= 1) return;
+      bots[id] = !bots[id];
+      render();
+    }));
+    document.querySelector('#start')!.addEventListener('click', () => { game = createGame(names.slice(0, playerCount), selectedBoardSide(), Math.random, bots.slice(0, playerCount)); render(); });
   } else {
     document.querySelector('#roll')?.addEventListener('click', () => { void throwDice(); });
     document.querySelector('#next')?.addEventListener('click', () => { if (moving) return; updateGame(endTurn(game!)); });
@@ -327,6 +337,40 @@ function render() {
       },
     });
   }
+  scheduleBot();
+}
+function scheduleBot() {
+  if (botTimer !== null) { window.clearTimeout(botTimer); botTimer = null; }
+  const expected = game;
+  if (!expected || !expected.players[expected.current].isBot || expected.phase === 'finished') return;
+  const tick = () => {
+    botTimer = null;
+    if (game !== expected || !game.players[game.current].isBot || game.phase === 'finished') return;
+    const retry = () => { botTimer = window.setTimeout(tick, 250); };
+    if (document.hidden) { retry(); return; }
+    const dialogs = [...root.querySelectorAll<HTMLDialogElement>('dialog[open]')];
+    if (dialogs.length) {
+      const dialog = dialogs[dialogs.length - 1];
+      const allowed = ['purchase-options', 'event-card', 'rent-notice', 'fund-notice', 'disaster-notice', 'festival-notice', 'travel-deal-notice', 'island-notice', 'island-escape'];
+      if (dialogs.length !== 1 || !allowed.includes(dialog.id) || dialog.inert || dialog.classList.contains('closing')) { retry(); return; }
+      let selector = '.primary';
+      if (dialog.id === 'purchase-options') {
+        const decision = botDecision(game);
+        selector = decision?.type === 'buy' ? `[data-purchase="${decision.landmark ? 'landmark' : 'city'}"]` : decision?.type === 'upgrade' ? '[data-purchase="upgrade"]' : '#close-purchase';
+      }
+      const button = dialog.querySelector<HTMLButtonElement>(selector);
+      if (!button || button.disabled) { retry(); return; }
+      button.click();
+      return;
+    }
+    if (moving) { retry(); return; }
+    const decision = botDecision(game);
+    if (decision?.type === 'travel' && pickingTravelGame === game) { void takeTravel(decision.position); return; }
+    const button = root.querySelector<HTMLButtonElement>(decision?.type === 'roll' ? '#roll' : '#next');
+    if (button && !button.disabled) button.click();
+    else retry();
+  };
+  botTimer = window.setTimeout(tick, 900);
 }
 function displayedBalances(): number[] {
   return [...root.querySelectorAll<HTMLElement>('[data-balance]')].map(node => Number(node.dataset.amount));
@@ -454,6 +498,7 @@ function announceIslandEscape(before: Game): Promise<void> {
     dialog.addEventListener('cancel', event => { event.preventDefault(); confirm(); });
     dialog.showModal();
     effects.play([{ type: 'escape', player: before.current, position: before.players[before.current].position }]);
+    scheduleBot();
   });
 }
 async function throwDice() {
@@ -522,7 +567,7 @@ async function throwDice() {
   }
 }
 function lobby() {
-  return `<section class="panel"><span class="eyebrow">READY, SET, TRAVEL</span><h2>여행을 준비해요</h2><p class="muted">가족의 이름을 정하면 새로운 도시 여행이 시작돼요.</p><label class="field-label">함께할 여행자</label><div class="count-options">${[2,3,4].map(n => `<button data-count="${n}" class="${n === playerCount ? 'selected' : ''}" aria-pressed="${n === playerCount}">${n}명</button>`).join('')}</div><div class="name-list">${names.slice(0, playerCount).map((name, i) => `<label class="name-row"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><input aria-label="${i + 1}번 여행자 이름" data-name="${i}" maxlength="12" value="${escape(name)}" autocomplete="off" /><span class="muted">✎</span></label>`).join('')}</div><div class="ticket"><span>여행 준비금</span><strong>${money(startingMoney(playerCount))} <small>만 원 / 인</small></strong></div><button class="primary" id="start">여행 시작하기 <span>→</span></button><p class="panel-note">새 게임마다 다양한 나라의 도시를 새로 뽑아요.</p></section><div class="tip"><span>♡</span><div><strong>오늘은 함께 앉아볼까요?</strong><p>차례가 끝나면 다음 가족에게 기기를 건네주세요.</p></div></div>`;
+  return `<section class="panel"><span class="eyebrow">READY, SET, TRAVEL</span><h2>여행을 준비해요</h2><p class="muted">가족의 이름을 정하면 새로운 도시 여행이 시작돼요.</p><label class="field-label">함께할 여행자</label><div class="count-options">${[2,3,4].map(n => `<button data-count="${n}" class="${n === playerCount ? 'selected' : ''}" aria-pressed="${n === playerCount}">${n}명</button>`).join('')}</div><div class="name-list">${names.slice(0, playerCount).map((name, i) => `<div class="name-row"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><input aria-label="${i + 1}번 여행자 이름" data-name="${i}" maxlength="12" value="${escape(name)}" autocomplete="off" /><button type="button" class="bot-toggle ${bots[i] ? 'selected' : ''}" data-bot="${i}" aria-label="${i + 1}번 여행자 봇" aria-pressed="${bots[i]}" ${!bots[i] && bots.slice(0, playerCount).filter(bot => !bot).length === 1 ? 'disabled title="최소 한 명은 직접 플레이해야 합니다"' : ''}><span aria-hidden="true">🤖</span></button></div>`).join('')}</div><p class="lobby-hint">이름을 눌러 수정하세요 · 최소 1명은 직접 플레이해요</p><div class="ticket"><span>여행 준비금</span><strong>${money(startingMoney(playerCount))} <small>만 원 / 인</small></strong></div><button class="primary" id="start">여행 시작하기 <span>→</span></button><p class="panel-note">새 게임마다 다양한 나라의 도시를 새로 뽑아요.</p></section><div class="tip"><span>♡</span><div><strong>오늘은 함께 앉아볼까요?</strong><p>차례가 끝나면 다음 가족에게 기기를 건네주세요.</p></div></div>`;
 }
 function arrivalMessage(state: Game): string {
   return state.log.find(message => !message.startsWith('더블!')) ?? state.log[0];
@@ -554,9 +599,9 @@ function playPanel(state: Game) {
     ? `<button class="primary" id="next" data-primary-action aria-keyshortcuts="Space">${state.extraRoll ? '도착 처리 완료 · 추가 주사위 준비 →' : '다음 여행자에게 기기 전달 →'}</button>`
     : '<button class="primary" data-new-game>새 여행 시작하기</button>';
   return `<section class="panel play-panel" style="--turn-color:${colors[state.phase === 'finished' ? state.players.indexOf(winner) : state.current]}">
-    <div class="turn-heading"><span class="eyebrow">TURN ${state.turns.toString().padStart(2, '0')}</span><h2>${state.phase === 'finished' ? `${escape(winner.name)} 승리!` : `${escape(current.name)}의 차례`}</h2><p class="muted" role="status">${state.phase === 'roll' ? '기기를 받았다면 주사위를 굴려주세요.' : state.phase === 'finished' ? '함께한 여행, 즐거우셨나요?' : `${tile.name}에 도착했어요.`}</p></div>
-    <div class="players">${state.players.map((p, i) => `<div data-player="${i}" class="player-row ${state.current === i ? 'current' : ''} ${p.bankrupt ? 'eliminated' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}</strong><small>${p.bankrupt ? '탈락 · 여행 종료' : p.islandTurns ? `무인도 · 남은 시도 ${p.islandTurns}회` : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b data-balance="${i}" data-amount="${p.money}" aria-label="보유 금액 ${money(p.money)}만 원"><span class="balance-number">${money(p.money)}</span><small> 만</small></b></div>`).join('')}</div>
-    <div class="turn-actions ${investing ? 'can-buy' : ''}"><div class="action-details"><div class="mobile-turn-label">${state.phase === 'finished' ? `🏆 ${escape(winner.name)} 우승!` : `${escape(current.name)}의 차례`}</div>${investing ? `<span>${escape(tile.name)}<br />통행료 ${cityRent(state, current.position, false)} → ${cityRent(state, current.position, true)}만 원</span><strong>${state.phase === 'upgrade' ? landmarkPrice(tile) : tile.price}<small>만 원</small></strong>` : `<span>${state.phase === 'roll' ? '다음 도시로 떠날 준비가 됐나요?' : state.phase === 'finished' ? '다음 여행도 함께해요.' : escape(arrivalMessage(state))}</span>`}</div>
+    <div class="turn-heading"><span class="eyebrow">TURN ${state.turns.toString().padStart(2, '0')}</span><h2>${state.phase === 'finished' ? `${escape(winner.name)} 승리!` : `${escape(current.name)}의 차례${current.isBot ? ' · 봇' : ''}`}</h2><p class="muted" role="status">${state.phase === 'roll' ? '기기를 받았다면 주사위를 굴려주세요.' : state.phase === 'finished' ? '함께한 여행, 즐거우셨나요?' : `${tile.name}에 도착했어요.`}</p></div>
+    <div class="players">${state.players.map((p, i) => `<div data-player="${i}" class="player-row ${state.current === i ? 'current' : ''} ${p.bankrupt ? 'eliminated' : ''}"><span class="avatar" style="--player:${colors[i]}">${i + 1}</span><div><strong>${escape(p.name)}${p.isBot ? ' <span class="bot-tag">🤖</span>' : ''}</strong><small>${p.bankrupt ? '탈락 · 여행 종료' : p.islandTurns ? `무인도 · 남은 시도 ${p.islandTurns}회` : `${Object.values(state.owners).filter(id => id === i).length}개 도시`}</small></div><b data-balance="${i}" data-amount="${p.money}" aria-label="보유 금액 ${money(p.money)}만 원"><span class="balance-number">${money(p.money)}</span><small> 만</small></b></div>`).join('')}</div>
+    <div class="turn-actions ${investing ? 'can-buy' : ''}"><div class="action-details"><div class="mobile-turn-label">${state.phase === 'finished' ? `🏆 ${escape(winner.name)} 우승!` : `${escape(current.name)}의 차례${current.isBot ? ' · 봇' : ''}`}</div>${investing ? `<span>${escape(tile.name)}<br />통행료 ${cityRent(state, current.position, false)} → ${cityRent(state, current.position, true)}만 원</span><strong>${state.phase === 'upgrade' ? landmarkPrice(tile) : tile.price}<small>만 원</small></strong>` : `<span>${state.phase === 'roll' ? '다음 도시로 떠날 준비가 됐나요?' : state.phase === 'finished' ? '다음 여행도 함께해요.' : escape(arrivalMessage(state))}</span>`}</div>
     ${action}<div class="secondary-slot">${investing ? '<button class="secondary" id="next">구매하지 않고 계속하기</button>' : ''}</div><p class="keyboard-hint">스페이스 키로 행동 버튼 실행</p></div>
     <button class="text-button" id="restart">${state.phase === 'finished' ? '새 여행 시작하기' : '여행 다시 준비하기'}</button></section>
     <section class="history"><details id="travel-history" ${historyExpanded || window.innerWidth >= WIDE_BOARD_MIN_WIDTH ? 'open' : ''}><summary>여행 기록 보기</summary><ol aria-live="polite" aria-relevant="additions">${state.log.slice(0, 5).map((line, i) => `<li${i === 0 ? ' class="latest"' : ''}>${escape(line)}</li>`).join('')}</ol></details></section>`;
